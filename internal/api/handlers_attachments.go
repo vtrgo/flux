@@ -84,6 +84,10 @@ func handleUploadAttachment(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "Missing issue_id", nil)
 		return
 	}
+	if _, err := uuid.Parse(issueID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid issue_id format", nil)
+		return
+	}
 
 	err := r.ParseMultipartForm(10 << 20) // 10 MB max memory
 	if err != nil {
@@ -183,9 +187,13 @@ func handleServeAttachment(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "Missing attachment_id", nil)
 		return
 	}
+	if _, err := uuid.Parse(attachmentID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid attachment_id format", nil)
+		return
+	}
 
 	var issueID, originalFilename string
-	err := db.DB.QueryRow("SELECT issue_id, filename FROM attachments WHERE id = $1", attachmentID).Scan(&issueID, &originalFilename)
+	err := db.DB.QueryRowContext(r.Context(), "SELECT issue_id, filename FROM attachments WHERE id = $1", attachmentID).Scan(&issueID, &originalFilename)
 	if err != nil {
 		respondError(w, http.StatusNotFound, "Attachment not found", err)
 		return
@@ -211,6 +219,10 @@ func handleListIssueAttachments(w http.ResponseWriter, r *http.Request) {
 	issueID := r.PathValue("issue_id")
 	if issueID == "" {
 		respondError(w, http.StatusBadRequest, "Missing issue_id", nil)
+		return
+	}
+	if _, err := uuid.Parse(issueID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid issue_id format", nil)
 		return
 	}
 
@@ -243,16 +255,20 @@ func handleDeleteAttachment(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "Attachment ID is required", nil)
 		return
 	}
+	if _, err := uuid.Parse(attachmentID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid attachment ID format", nil)
+		return
+	}
 
 	var issueID, originalFilename string
-	err := db.DB.QueryRow("SELECT issue_id, filename FROM attachments WHERE id = $1", attachmentID).Scan(&issueID, &originalFilename)
+	err := db.DB.QueryRowContext(r.Context(), "SELECT issue_id, filename FROM attachments WHERE id = $1", attachmentID).Scan(&issueID, &originalFilename)
 	if err != nil {
 		respondError(w, http.StatusNotFound, "Attachment not found", err)
 		return
 	}
 
 	// Delete from DB
-	_, err = db.DB.Exec("DELETE FROM attachments WHERE id = $1", attachmentID)
+	_, err = db.DB.ExecContext(r.Context(), "DELETE FROM attachments WHERE id = $1", attachmentID)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Failed to delete attachment record", err)
 		return

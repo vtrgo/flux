@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -38,6 +39,10 @@ func handleGetMachineDefects(w http.ResponseWriter, r *http.Request) {
 	machineID := r.PathValue("id")
 	if machineID == "" {
 		respondError(w, http.StatusBadRequest, "Machine ID is required", nil)
+		return
+	}
+	if _, err := uuid.Parse(machineID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid machine ID format", nil)
 		return
 	}
 
@@ -103,6 +108,10 @@ func handleAddDefect(w http.ResponseWriter, r *http.Request) {
 	machineID := r.PathValue("id")
 	if machineID == "" {
 		respondError(w, http.StatusBadRequest, "Machine ID is required", nil)
+		return
+	}
+	if _, err := uuid.Parse(machineID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid machine ID format", nil)
 		return
 	}
 
@@ -460,6 +469,10 @@ func handleUpdateDefect(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "Defect ID is required", nil)
 		return
 	}
+	if _, err := uuid.Parse(defectID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid defect ID format", nil)
+		return
+	}
 
 	var req struct {
 		Status             string `json:"status"`              // 'fixed' or 'verified'
@@ -477,7 +490,7 @@ func handleUpdateDefect(w http.ResponseWriter, r *http.Request) {
 	// If assigning department, update it. If updating status, update it.
 	// For simplicity, we just dynamically update what is passed.
 
-	err := db.DB.QueryRow(`
+	err := db.DB.QueryRowContext(r.Context(), `
 		WITH updated AS (
 			UPDATE defects 
 			SET status = COALESCE(NULLIF($2, ''), status),
@@ -528,6 +541,10 @@ func handleUpdateDefect(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			respondError(w, http.StatusNotFound, "Defect not found", nil)
+			return
+		}
 		respondError(w, http.StatusInternalServerError, "Failed to update defect", err)
 		return
 	}
@@ -545,6 +562,10 @@ func handleDeleteDefect(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "Defect ID is required", nil)
 		return
 	}
+	if _, err := uuid.Parse(defectID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid defect ID format", nil)
+		return
+	}
 
 	// Clean up physical attachment files BEFORE the DB delete.
 	// The attachments table has ON DELETE CASCADE from defects, so once the
@@ -552,7 +573,7 @@ func handleDeleteDefect(w http.ResponseWriter, r *http.Request) {
 	// query them first to know which files to remove from disk.
 	deleteAttachmentFilesForIssues([]string{defectID})
 
-	_, err := db.DB.Exec("DELETE FROM defects WHERE id = $1", defectID)
+	_, err := db.DB.ExecContext(r.Context(), "DELETE FROM defects WHERE id = $1", defectID)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Failed to delete defect", err)
 		return
@@ -571,6 +592,11 @@ func handleGetMachineDefectsSummary(w http.ResponseWriter, r *http.Request) {
 	machineID := r.PathValue("id")
 	if machineID == "" {
 		respondError(w, http.StatusBadRequest, "Machine ID is required", nil)
+		return
+	}
+	machineUUID, err := uuid.Parse(machineID)
+	if err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid machine ID format", nil)
 		return
 	}
 
@@ -609,7 +635,7 @@ func handleGetMachineDefectsSummary(w http.ResponseWriter, r *http.Request) {
 
 		if _, exists := summaryMap[dept]; !exists {
 			summaryMap[dept] = &models.DefectSummary{
-				MachineID:          uuid.MustParse(machineID),
+				MachineID:          machineUUID,
 				AssignedDepartment: dept,
 			}
 		}
@@ -965,6 +991,10 @@ func handleEditDefect(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "Defect ID is required", nil)
 		return
 	}
+	if _, err := uuid.Parse(defectID); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid defect ID format", nil)
+		return
+	}
 
 	var req struct {
 		SourceDepartment   string  `json:"source_department"`
@@ -1015,7 +1045,7 @@ func handleEditDefect(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var updated models.Defect
-	err = db.DB.QueryRow(`
+	err = db.DB.QueryRowContext(r.Context(), `
 		WITH updated AS (
 			UPDATE defects 
 			SET source_department = $2,
@@ -1056,6 +1086,10 @@ func handleEditDefect(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			respondError(w, http.StatusNotFound, "Defect not found", nil)
+			return
+		}
 		respondError(w, http.StatusInternalServerError, "Failed to update defect", err)
 		return
 	}

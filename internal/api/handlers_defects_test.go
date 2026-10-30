@@ -521,6 +521,52 @@ func TestDefects(t *testing.T) {
 			t.Errorf("expected updated label 'General', got '%s'", updated.Label)
 		}
 	})
+
+	t.Run("Invalid_UUID_And_NonExistent_Defect_Handling", func(t *testing.T) {
+		// Invalid machine UUID format returns 400
+		req := httptest.NewRequest(http.MethodGet, "/api/machines/not-a-valid-uuid/defects", nil)
+		rr := httptest.NewRecorder()
+		mux.ServeHTTP(rr, req)
+		if rr.Code != http.StatusBadRequest {
+			t.Errorf("expected 400 Bad Request for invalid machine UUID, got %v", rr.Code)
+		}
+
+		// Invalid machine UUID format on summary returns 400 (not panic)
+		req = httptest.NewRequest(http.MethodGet, "/api/machines/not-a-valid-uuid/defects/summary", nil)
+		rr = httptest.NewRecorder()
+		mux.ServeHTTP(rr, req)
+		if rr.Code != http.StatusBadRequest {
+			t.Errorf("expected 400 Bad Request for invalid machine UUID summary, got %v", rr.Code)
+		}
+
+		// Update non-existent defect returns 404 Not Found
+		nonExistentID := "00000000-0000-0000-0000-000000000000"
+		payload := map[string]string{"status": "fixed"}
+		body, _ := json.Marshal(payload)
+		req = httptest.NewRequest(http.MethodPut, fmt.Sprintf("/api/defects/%s", nonExistentID), bytes.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		rr = httptest.NewRecorder()
+		mux.ServeHTTP(rr, req)
+		if rr.Code != http.StatusNotFound {
+			t.Errorf("expected 404 Not Found for non-existent defect update, got %v", rr.Code)
+		}
+
+		// Edit non-existent defect returns 404 Not Found
+		editPayload := map[string]interface{}{
+			"source_department":   "quality",
+			"assigned_department": "assembly",
+			"severity":            "moderate",
+			"description":         "Non existent test",
+		}
+		editBody, _ := json.Marshal(editPayload)
+		req = httptest.NewRequest(http.MethodPut, fmt.Sprintf("/api/defects/%s/edit", nonExistentID), bytes.NewReader(editBody))
+		req.Header.Set("Content-Type", "application/json")
+		rr = httptest.NewRecorder()
+		mux.ServeHTTP(rr, req)
+		if rr.Code != http.StatusNotFound {
+			t.Errorf("expected 404 Not Found for non-existent defect edit, got %v", rr.Code)
+		}
+	})
 }
 
 

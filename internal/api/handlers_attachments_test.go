@@ -61,4 +61,38 @@ func TestAttachments(t *testing.T) {
 			t.Errorf("Expected 400 Bad Request, got %v", rr.Code)
 		}
 	})
+
+	t.Run("Invalid_UUID_Path_Parameters", func(t *testing.T) {
+		req, _ := http.NewRequest("GET", "/api/attachments/not-valid-uuid", nil)
+		req.SetPathValue("attachment_id", "not-valid-uuid")
+		rr := httptest.NewRecorder()
+		handleServeAttachment(rr, req)
+		if rr.Code != http.StatusBadRequest {
+			t.Errorf("Expected 400 Bad Request for invalid attachment UUID, got %v", rr.Code)
+		}
+
+		req, _ = http.NewRequest("DELETE", "/api/attachments/not-valid-uuid", nil)
+		req.SetPathValue("id", "not-valid-uuid")
+		rr = httptest.NewRecorder()
+		handleDeleteAttachment(rr, req)
+		if rr.Code != http.StatusBadRequest {
+			t.Errorf("Expected 400 Bad Request for invalid attachment delete UUID, got %v", rr.Code)
+		}
+
+		req, _ = http.NewRequest("GET", "/api/issues/not-valid-uuid/attachments", nil)
+		req.SetPathValue("issue_id", "not-valid-uuid")
+		rr = httptest.NewRecorder()
+		handleListIssueAttachments(rr, req)
+		if rr.Code != http.StatusBadRequest {
+			t.Errorf("Expected 400 Bad Request for invalid issue UUID list, got %v", rr.Code)
+		}
+
+		req, _ = http.NewRequest("POST", "/api/issues/not-valid-uuid/attachments", nil)
+		req.SetPathValue("issue_id", "not-valid-uuid")
+		rr = httptest.NewRecorder()
+		handleUploadAttachment(rr, req)
+		if rr.Code != http.StatusBadRequest {
+			t.Errorf("Expected 400 Bad Request for invalid issue UUID upload, got %v", rr.Code)
+		}
+	})
 }
