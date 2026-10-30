@@ -116,10 +116,31 @@ All data fetching must be routed through the centralized `fetchApi` wrapper loca
 2. **Robust JSON Parsing:** The backend may occasionally omit `Content-Type: application/json` on successful responses. `fetchApi` explicitly attempts to parse all successful responses via `JSON.parse()` before falling back to text, preventing string-map runtime crashes.
 3. **Environment Parity:** `fetchApi` automatically references `NEXT_PUBLIC_API_URL` to ensure safe promotion across environments without code changes.
 
-## Separation of Concerns (Interfaces)
+## Separation of Concerns (Interfaces & Types)
 To maintain a scalable Next.js codebase, do not inline duplicate TypeScript interfaces (e.g. `Machine`, `SalesOrder`, `Defect`) at the top of page components.
-1. **Central Types Directory:** All shared entity types must be defined and exported from `frontend/src/types/index.ts`.
-2. **Component Imports:** Import these shared types wherever needed to ensure single-source-of-truth accuracy as the database schema evolves.
+1. **Domain-Modular Types Directory:** Shared entity types must be defined within their dedicated domain file under `frontend/src/types/` (e.g., `sales.ts`, `defects.ts`, `rework.ts`, `timesheet.ts`, `conc.ts`, `assembly.ts`, `common.ts`).
+2. **Central Barrel Export:** All domain types must be re-exported via `frontend/src/types/index.ts` to ensure backwards compatibility and single-source-of-truth accuracy as the database schema evolves.
+3. **Component Imports:** Import these shared types directly from `@/types` or `../types`.
+
+## Modal & Dialog Standardization
+To ensure an accessible, non-intrusive user experience across shop-floor terminals and tablets:
+1. **No Native Blocking Popups:** Under no circumstances should an agent use browser-native `window.confirm()`, `window.alert()`, or `window.prompt()`. These block the JavaScript event loop, freeze SSE telemetry pipes, and degrade touch usability.
+2. **Unified Confirmation Dialog:** All user confirmations for destructive or significant actions (deleting machines, discarding drafts, fulfilling tote assemblies) **MUST** use the custom asynchronous `<ConfirmDialog />` component located in `frontend/src/components/ConfirmDialog.tsx`.
+3. **Modal Focus & Keyboard Isolation:** When implementing modals or dialog overlays:
+   - Listen for `Escape` key events cleanly and remove listeners on unmount.
+   - Do not aggressively steal focus away from active text inputs or search bars with unrestricted `autoFocus`.
+   - In form inputs and textareas inside modals, stop keydown event propagation (`e.stopPropagation()`) for hotkeys (e.g. `c`, `/`) so users can type naturally without triggering global hotkey listeners.
+   - Cache and restore the previously focused element (`document.activeElement`) when the modal unmounts.
+
+## Error Boundaries & Crash Isolation
+To prevent client-side runtime errors from taking down the entire MES interface:
+1. **Critical Component Wrapping:** High-complexity components, deep interactive tree structures, and spreadsheet-like data grids (e.g., `<AssemblyTreeBuilder />`, `<WeeklyTimesheetGrid />`) must be wrapped in `<ErrorBoundary>` to isolate failures gracefully.
+2. **Fallback UI:** Error boundaries should provide localized error messaging and a retry button without destroying surrounding page navigation or active SSE connections.
+
+## Financial & Cost Data Gating (CoNC)
+Cost of Non-Conformance (CoNC) metrics, including defect scrap costs, rework labor hours, and component material costs, contain sensitive business intelligence:
+1. **Admin-Only Visibility:** CoNC metrics and financial aggregates must default to hidden on public shop-floor displays and general views.
+2. **Role Verification:** Always verify user privileges using the `useUserRole()` hook or equivalent authorization check before rendering financial and hourly cost summaries.
 
 # Build & Deployment Guidelines
 

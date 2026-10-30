@@ -26,7 +26,12 @@ Flux is built on a high-performance, single-executable paradigm. The modern Next
 *   **Automated Notifications & Power Automate Integration:** Outbound webhook dispatch sending rich Microsoft Adaptive Cards (v1.2) to Power Automate workflows, triggering instant Microsoft Teams or Outlook alerts when defects or NCRs are logged or assigned.
 *   **In-App Notification Center:** A real-time notification bell in the global header with unread badge counters, live SSE event reception, customizable filters, and persistent local history.
 *   **Shop Floor Hotkeys & Fast Issue Intake:** Rapid issue logging via global keyboard shortcuts (`C` to open the issue modal, `/` to focus search) and a dedicated `+ ADD ISSUE` dashboard action.
-*   **Responsive Modals & Sticky Action Footers:** Viewport-bounded scrollable modals (`IssueModal`, `NCRModal`) with sticky footers designed for touchscreens, mobile tablets, and laptop screens on the factory floor.
+*   **Weekly Timesheets & Payroll Tracking (`/timesheet`):** High-density shop-floor spreadsheet grid with real-time auto-saving, aggregate hour computations, day-by-day project and machine hour distribution, Excel payroll exports, and high-fidelity print views.
+*   **Machine Assembly Hierarchy & Tote Fulfillment:** Deep interactive tree builder for configuring Master and Sub-Assemblies, assigning components and parts, previewing BOM imports, and tracking tote fulfillment status directly on the shop floor.
+*   **Cost of Non-Conformance (CoNC) Engine:** Comprehensive defect scrap, rework labor, and material cost logging, with role-gated admin views to monitor operational waste and financial impact.
+*   **Accessible Modals & Asynchronous Confirmations:** Non-blocking `ConfirmDialog` workflows replacing native browser popups, with robust focus management, keyboard ESC listeners, and state restoration.
+*   **Error Boundary Fault Isolation:** Critical interactive views (Assembly Tree, Timesheet Grid) and layouts are isolated within React error boundaries to protect the application from cascading client-side render failures.
+*   **Responsive Modals & Sticky Action Footers:** Viewport-bounded scrollable modals (`IssueModal`, `NCRModal`, `ReworkModal`) with sticky footers designed for touchscreens, mobile tablets, and laptop screens on the factory floor.
 *   **Unified Defect Tracking & Attachments:** All deficiencies are strictly typed and displayed via uniform `IssueCard` components with consistent severity tagging and direct photo/attachment inspection.
 *   **Server-Side Aggregation & Single-Resource APIs:** Highly optimized data pipelines that filter defects and aggregate project/machine totals via SQL `GROUP BY`, complemented by first-class single-entity REST endpoints (`/api/machines/{id}`, `/api/sales_orders/{id}`, `/api/defects/{id}`).
 *   **Live Telemetry (SSE):** Seamless state patching across all active clients. When a task status changes on the floor, the dashboard and department hubs update instantly without page reloads.
@@ -99,7 +104,7 @@ This script will automatically generate the Next.js static export, embed it into
 *   `/docs`: Technical architecture, SOP guides, and payload schemas:
     *   [`docs/REWORK_SOP_TRACKING.md`](docs/REWORK_SOP_TRACKING.md): Comprehensive SOP 1-003 Rework implementation and API reference.
     *   [`docs/notifications/README.md`](docs/notifications/README.md): Adaptive Card specifications and Power Automate integration guide.
-    *   [`docs/MES_STRUCTURAL_RECOMMENDATIONS.md`](docs/MES_STRUCTURAL_RECOMMENDATIONS.md): Architectural best practices and scaling guidelines.
-*   `/frontend/src/app/(main)`: Next.js page router (Dashboard, Departments, Quality, NCRs, Rework Hub, Kickoff, Admin).
-*   `/frontend/src/components`: Reusable, heavily memoized UI modules (e.g., `IssueCard`, `MachineCard`, `NotificationBell`, `IssueModal`, `NCRModal`, `ReworkModal`, `ControlsSchematicTracker`).
-*   `/frontend/src/hooks`: Decoupled data-fetching, keyboard hotkeys, in-app alerts, rework telemetry (`useReworkData`), and SSE state orchestration.
+*   `/frontend/src/app/(main)`: Next.js page router (Dashboard, Departments, Quality, NCRs, Rework Hub, Kickoff, Timesheet, Admin).
+*   `/frontend/src/types`: Domain-modular TypeScript contracts (`sales.ts`, `defects.ts`, `rework.ts`, `timesheet.ts`, `conc.ts`, `assembly.ts`, `common.ts`) re-exported via `index.ts`.
+*   `/frontend/src/components`: Reusable, heavily memoized UI modules (e.g., `IssueCard`, `MachineCard`, `NotificationBell`, `IssueModal`, `NCRModal`, `ReworkModal`, `ConfirmDialog`, `ErrorBoundary`, `AssemblyTreeBuilder`, `ControlsSchematicTracker`).
+*   `/frontend/src/hooks`: Decoupled data-fetching, keyboard hotkeys, in-app alerts, rework telemetry (`useReworkData`), user role verification (`useUserRole`), and SSE state orchestration.
