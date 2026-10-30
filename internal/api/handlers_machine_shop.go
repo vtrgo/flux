@@ -10,7 +10,7 @@ import (
 
 // handleGetAllMachineShopTasks fetches all machine shop tasks
 func handleGetAllMachineShopTasks(w http.ResponseWriter, r *http.Request) {
-	rows, err := db.DB.Query(`
+	rows, err := db.DB.QueryContext(r.Context(), `
 		SELECT ms.id, ms.machine_id, ms.defect_id, ms.part_name, ms.material, ms.status, ms.machined_by, ms.completed_at, ms.created_at
 		FROM machine_shop_tasks ms
 		JOIN machines m ON ms.machine_id = m.id
@@ -36,6 +36,10 @@ func handleGetAllMachineShopTasks(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		tasks = append(tasks, t)
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading machine shop tasks", err)
+		return
 	}
 
 	respondJSON(w, http.StatusOK, tasks)

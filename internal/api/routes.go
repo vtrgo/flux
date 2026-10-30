@@ -197,7 +197,7 @@ func getMachines(w http.ResponseWriter, r *http.Request) {
 		ORDER BY m.created_at DESC
 	`
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Database error", err)
 		return
@@ -216,6 +216,10 @@ func getMachines(w http.ResponseWriter, r *http.Request) {
 		}
 		machines = append(machines, m)
 	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading machines", err)
+		return
+	}
 
 	respondJSON(w, http.StatusOK, machines)
 }
@@ -232,7 +236,7 @@ func handleGetMachineByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var m models.Machine
-	err := db.DB.QueryRow(`
+	err := db.DB.QueryRowContext(r.Context(), `
 		SELECT 
 			m.id, m.sales_order_id, m.order_number, m.model_type, m.status, m.actual_ship_date, m.fat_date, m.lead, m.created_at, m.created_by,
 			u.username as created_by_user_name
@@ -282,7 +286,7 @@ func createMachine(w http.ResponseWriter, r *http.Request) {
 	var newMachine models.Machine
 	var err error
 	if req.SalesOrderID != nil && *req.SalesOrderID != "" {
-		err = db.DB.QueryRow(`
+		err = db.DB.QueryRowContext(r.Context(), `
 			INSERT INTO machines (sales_order_id, order_number, model_type, fat_date, lead, status, created_by) 
 			VALUES ($1, $2, $3, $4, $5, 'engineering', $6) 
 			RETURNING id, sales_order_id, order_number, model_type, status, actual_ship_date, fat_date, lead, created_at, created_by
@@ -290,7 +294,7 @@ func createMachine(w http.ResponseWriter, r *http.Request) {
 			&newMachine.ID, &newMachine.SalesOrderID, &newMachine.OrderNumber, &newMachine.ModelType, &newMachine.Status, &newMachine.ActualShipDate, &newMachine.FATDate, &newMachine.Lead, &newMachine.CreatedAt, &newMachine.CreatedBy,
 		)
 	} else {
-		err = db.DB.QueryRow(`
+		err = db.DB.QueryRowContext(r.Context(), `
 			INSERT INTO machines (order_number, model_type, fat_date, lead, status, created_by) 
 			VALUES ($1, $2, $3, $4, 'engineering', $5) 
 			RETURNING id, order_number, model_type, status, actual_ship_date, fat_date, lead, created_at, created_by
@@ -337,7 +341,7 @@ func handleUpdateMachine(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var m models.Machine
-	err := db.DB.QueryRow(`
+	err := db.DB.QueryRowContext(r.Context(), `
 		UPDATE machines
 		SET order_number = COALESCE($1, order_number),
 		    model_type = COALESCE($2, model_type),
@@ -373,7 +377,7 @@ func handleDeleteMachine(w http.ResponseWriter, r *http.Request) {
 
 	// Collect all defect IDs for this machine so we can clean up their
 	// attachment files from disk before the DB cascade wipes the metadata rows.
-	rows, err := db.DB.Query("SELECT id FROM defects WHERE machine_id = $1", id)
+	rows, err := db.DB.QueryContext(r.Context(), "SELECT id FROM defects WHERE machine_id = $1", id)
 	if err != nil {
 		slog.Error("Failed to query defects for machine attachment cleanup", "machine_id", id, "error", err)
 	} else {
@@ -388,7 +392,7 @@ func handleDeleteMachine(w http.ResponseWriter, r *http.Request) {
 		deleteAttachmentFilesForIssues(defectIDs)
 	}
 
-	_, err = db.DB.Exec("DELETE FROM machines WHERE id = $1", id)
+	_, err = db.DB.ExecContext(r.Context(), "DELETE FROM machines WHERE id = $1", id)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Failed to delete machine", err)
 		return

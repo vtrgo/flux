@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"sync"
 )
 
 type SSEHub struct {
@@ -13,7 +12,6 @@ type SSEHub struct {
 	broadcast  chan []byte
 	register   chan chan []byte
 	unregister chan chan []byte
-	mutex      sync.RWMutex
 }
 
 var Hub *SSEHub
@@ -32,18 +30,13 @@ func (h *SSEHub) run() {
 	for {
 		select {
 		case client := <-h.register:
-			h.mutex.Lock()
 			h.clients[client] = true
-			h.mutex.Unlock()
 		case client := <-h.unregister:
-			h.mutex.Lock()
 			if _, ok := h.clients[client]; ok {
 				delete(h.clients, client)
 				close(client)
 			}
-			h.mutex.Unlock()
 		case message := <-h.broadcast:
-			h.mutex.RLock()
 			for client := range h.clients {
 				select {
 				case client <- message:
@@ -52,7 +45,6 @@ func (h *SSEHub) run() {
 					delete(h.clients, client)
 				}
 			}
-			h.mutex.RUnlock()
 		}
 	}
 }
@@ -71,6 +63,12 @@ func BroadcastEvent(eventType string, data interface{}) {
 }
 
 func SSEHandler(w http.ResponseWriter, r *http.Request) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "Streaming unsupported", http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
@@ -79,16 +77,19 @@ func SSEHandler(w http.ResponseWriter, r *http.Request) {
 	Hub.register <- clientChan
 	notify := r.Context().Done()
 	_, _ = w.Write([]byte("event: connected\ndata: {\"status\": \"ok\"}\n\n"))
-	w.(http.Flusher).Flush()
+	flusher.Flush()
 
 	for {
 		select {
 		case <-notify:
 			Hub.unregister <- clientChan
 			return
-		case msg := <-clientChan:
+		case msg, ok := <-clientChan:
+			if !ok {
+				return
+			}
 			_, _ = w.Write(msg)
-			w.(http.Flusher).Flush()
+			flusher.Flush()
 		}
 	}
 }

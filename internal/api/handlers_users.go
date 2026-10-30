@@ -66,7 +66,7 @@ func handleGetUsers(w http.ResponseWriter, r *http.Request) {
 	}
 	query += " ORDER BY first_name ASC, last_name ASC, username ASC"
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Database error", err)
@@ -84,6 +84,10 @@ func handleGetUsers(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		users = append(users, u)
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading users", err)
+		return
 	}
 
 	respondJSON(w, http.StatusOK, users)

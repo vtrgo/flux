@@ -123,10 +123,11 @@ func handleUploadAttachment(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusInternalServerError, "Failed to save file", err)
 		return
 	}
-	defer dst.Close()
 
 	byteSize, err := io.Copy(dst, file)
+	_ = dst.Close()
 	if err != nil {
+		_ = os.Remove(filePath)
 		respondError(w, http.StatusInternalServerError, "Failed to write file", err)
 		return
 	}
@@ -137,7 +138,8 @@ func handleUploadAttachment(w http.ResponseWriter, r *http.Request) {
 		RETURNING created_at
 	`
 	var createdAt time.Time
-	err = db.DB.QueryRow(
+	err = db.DB.QueryRowContext(
+		r.Context(),
 		query,
 		attachmentID,
 		issueID,
@@ -146,7 +148,7 @@ func handleUploadAttachment(w http.ResponseWriter, r *http.Request) {
 		byteSize,
 	).Scan(&createdAt)
 	if err != nil {
-		os.Remove(filePath) // Cleanup on failure
+		_ = os.Remove(filePath) // Cleanup on failure
 		respondError(w, http.StatusInternalServerError, "Failed to save attachment metadata", err)
 		return
 	}
@@ -212,7 +214,7 @@ func handleListIssueAttachments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := db.DB.Query("SELECT id, issue_id, filename, mime_type, byte_size, metadata, created_at FROM attachments WHERE issue_id = $1 ORDER BY created_at DESC", issueID)
+	rows, err := db.DB.QueryContext(r.Context(), "SELECT id, issue_id, filename, mime_type, byte_size, metadata, created_at FROM attachments WHERE issue_id = $1 ORDER BY created_at DESC", issueID)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Failed to fetch attachments", err)
 		return
@@ -226,6 +228,10 @@ func handleListIssueAttachments(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		attachments = append(attachments, a)
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading attachments", err)
+		return
 	}
 
 	respondJSON(w, http.StatusOK, attachments)

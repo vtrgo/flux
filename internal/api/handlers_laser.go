@@ -10,7 +10,7 @@ import (
 
 // handleGetAllLaserTasks fetches all machine shop tasks
 func handleGetAllLaserTasks(w http.ResponseWriter, r *http.Request) {
-	rows, err := db.DB.Query(`
+	rows, err := db.DB.QueryContext(r.Context(), `
 		SELECT l.id, l.machine_id, l.defect_id, l.part_name, l.material, l.status, l.cut_by, l.completed_at, l.created_at
 		FROM laser_tasks l
 		JOIN machines m ON l.machine_id = m.id
@@ -36,6 +36,10 @@ func handleGetAllLaserTasks(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		tasks = append(tasks, t)
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading laser tasks", err)
+		return
 	}
 
 	respondJSON(w, http.StatusOK, tasks)

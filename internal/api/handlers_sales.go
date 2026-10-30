@@ -41,7 +41,7 @@ func getSalesOrders(w http.ResponseWriter, r *http.Request) {
 
 	query += " ORDER BY so.created_at DESC"
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Database error", err)
 		return
@@ -58,6 +58,10 @@ func getSalesOrders(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		orders = append(orders, o)
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading sales orders", err)
+		return
 	}
 
 	if orders == nil {
@@ -80,7 +84,7 @@ func getSalesOrderByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var o models.SalesOrder
-	err := db.DB.QueryRow(`
+	err := db.DB.QueryRowContext(r.Context(), `
 		SELECT 
 			so.id, so.customer_name, so.po_number, so.internal_project_number, so.project_name, so.responsible_person, so.sales_rep, so.target_ship_date, so.actual_ship_date, so.status, so.created_at, so.created_by,
 			u.username as created_by_user_name
@@ -179,7 +183,7 @@ func updateSalesOrder(w http.ResponseWriter, r *http.Request) {
 		actualShipDate = &now
 	}
 
-	_, err := db.DB.Exec(`
+	_, err := db.DB.ExecContext(r.Context(), `
 		UPDATE sales_orders 
 		SET customer_name = $1, po_number = $2, internal_project_number = $3, project_name = $4, responsible_person = $5, sales_rep = $6, target_ship_date = $7, status = $8,
 		    actual_ship_date = COALESCE($10, actual_ship_date)
@@ -263,7 +267,7 @@ func deleteSalesOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.DB.Exec("DELETE FROM sales_orders WHERE id = $1", id)
+	_, err := db.DB.ExecContext(r.Context(), "DELETE FROM sales_orders WHERE id = $1", id)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Database error", err)
 		return

@@ -65,7 +65,7 @@ func handleGetMachineDefects(w http.ResponseWriter, r *http.Request) {
 	}
 	query += " ORDER BY d.status ASC"
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Database error", err)
 		return
@@ -88,6 +88,10 @@ func handleGetMachineDefects(w http.ResponseWriter, r *http.Request) {
 			d.AssignedDepartment = assigned.String
 		}
 		defects = append(defects, d)
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading defects", err)
+		return
 	}
 
 	respondJSON(w, http.StatusOK, defects)
@@ -415,7 +419,7 @@ func handleGetAllDefects(w http.ResponseWriter, r *http.Request) {
 
 	query += " ORDER BY d.status ASC, m.created_at DESC"
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Database error", err)
@@ -440,6 +444,10 @@ func handleGetAllDefects(w http.ResponseWriter, r *http.Request) {
 			d.AssignedDepartment = assigned.String
 		}
 		defects = append(defects, d)
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Error reading defects", err)
+		return
 	}
 
 	respondJSON(w, http.StatusOK, defects)
@@ -566,7 +574,7 @@ func handleGetMachineDefectsSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := db.DB.Query(`
+	rows, err := db.DB.QueryContext(r.Context(), `
 		SELECT assigned_department, status, severity, COUNT(*) 
 		FROM defects 
 		WHERE machine_id = $1 
@@ -632,6 +640,10 @@ func handleGetMachineDefectsSummary(w http.ResponseWriter, r *http.Request) {
 			s.Closed += count
 		}
 	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed reading summary rows", err)
+		return
+	}
 
 	// Convert map to slice
 	var summaries []models.DefectSummary
@@ -644,7 +656,7 @@ func handleGetMachineDefectsSummary(w http.ResponseWriter, r *http.Request) {
 
 // handleGetAllDefectsSummary aggregates defect counts by department for all machines
 func handleGetAllDefectsSummary(w http.ResponseWriter, r *http.Request) {
-	rows, err := db.DB.Query(`
+	rows, err := db.DB.QueryContext(r.Context(), `
 		SELECT d.machine_id, d.assigned_department, d.status, d.severity, COUNT(*) 
 		FROM defects d
 		JOIN machines m ON d.machine_id = m.id
@@ -718,6 +730,10 @@ func handleGetAllDefectsSummary(w http.ResponseWriter, r *http.Request) {
 			s.Closed += count
 		}
 	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed reading summary rows", err)
+		return
+	}
 
 	// Convert map to slice
 	var summaries []models.DefectSummary
@@ -748,7 +764,7 @@ func handleGetMachineDefectSummaries(w http.ResponseWriter, r *http.Request) {
 
 	query += " GROUP BY d.machine_id, d.status"
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Failed to query machine defect summaries", err)
 		return
@@ -783,6 +799,10 @@ func handleGetMachineDefectSummaries(w http.ResponseWriter, r *http.Request) {
 			s.TotalClosed += count
 		}
 	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed reading machine summary rows", err)
+		return
+	}
 
 	var summaries []models.MachineDefectSummary
 	for _, v := range summaryMap {
@@ -809,7 +829,7 @@ func handleGetProjectDefectSummaries(w http.ResponseWriter, r *http.Request) {
 	}
 	query += " GROUP BY m.sales_order_id, d.status"
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Failed to query project defect summaries", err)
 		return
@@ -844,6 +864,10 @@ func handleGetProjectDefectSummaries(w http.ResponseWriter, r *http.Request) {
 			s.TotalClosed += count
 		}
 	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed reading project summary rows", err)
+		return
+	}
 
 	var summaries []models.ProjectDefectSummary
 	for _, v := range summaryMap {
@@ -874,7 +898,7 @@ func handleGetProjectDepartmentDefectSummaries(w http.ResponseWriter, r *http.Re
 	}
 	query += " GROUP BY m.sales_order_id, d.assigned_department, d.status"
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.DB.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "Failed to query project department defect summaries", err)
 		return
@@ -916,6 +940,10 @@ func handleGetProjectDepartmentDefectSummaries(w http.ResponseWriter, r *http.Re
 		} else if status == "verified" {
 			s.TotalClosed += count
 		}
+	}
+	if err := rows.Err(); err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed reading project department summary rows", err)
+		return
 	}
 
 	var summaries []models.ProjectDepartmentDefectSummary
