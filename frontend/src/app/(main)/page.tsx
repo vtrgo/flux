@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 
 import { fetchApi } from '../../lib/api';
 import { useDashboardData } from '../../hooks/useDashboardData';
@@ -49,6 +49,27 @@ export default function Home() {
     setSelectedMachineDept({ machineId, dept });
   }, []);
 
+  const machinesByOrderId = useMemo(() => {
+    const map = new Map<string, Machine[]>();
+    for (const m of machines) {
+      if (!m.sales_order_id) continue;
+      const list = map.get(m.sales_order_id) || [];
+      list.push(m);
+      map.set(m.sales_order_id, list);
+    }
+    return map;
+  }, [machines]);
+
+  const summariesByOrderId = useMemo(() => {
+    const map = new Map<string, typeof projectSummaries[0]>();
+    for (const s of projectSummaries) {
+      map.set(s.sales_order_id, s);
+    }
+    return map;
+  }, [projectSummaries]);
+
+  const emptyMachinesList: Machine[] = useMemo(() => [], []);
+
   return (
     <main className={styles.main}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
@@ -75,8 +96,8 @@ export default function Home() {
           <div className={styles.empty}>No active projects in production.</div>
         ) : (
           orders.map(order => {
-            const orderMachines = machines.filter(m => m.sales_order_id === order.id);
-            const projectSummary = projectSummaries.find(s => s.sales_order_id === order.id);
+            const orderMachines = machinesByOrderId.get(order.id) || emptyMachinesList;
+            const projectSummary = summariesByOrderId.get(order.id);
 
             return (
               <ProjectCard

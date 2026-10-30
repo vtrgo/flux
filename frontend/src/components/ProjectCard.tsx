@@ -15,7 +15,7 @@ interface ProjectCardProps {
   onSelectDept: (machineId: string, dept: string) => void;
 }
 
-export function ProjectCard({
+export const ProjectCard = React.memo(function ProjectCard({
   order,
   orderMachines,
   projectSummary,
@@ -96,4 +96,4 @@ export function ProjectCard({
       </div>
     </div>
   );
-}
+});

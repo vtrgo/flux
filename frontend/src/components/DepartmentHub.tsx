@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
 import { fetchApi } from "../lib/api";
 import { useDepartmentIssues } from "../hooks/useDepartmentIssues";
 import Link from "next/link";
@@ -78,28 +78,35 @@ export function DepartmentHub({ title, departmentKey }: DepartmentHubProps) {
     }
   }, []);
 
+  const uniqueSeverities = useMemo(() => {
+    return Array.from(new Set(issues.map(d => d.severity))).filter(Boolean);
+  }, [issues]);
+
+  const filteredIssues = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return issues.filter(issue => {
+      const matchesSearch = 
+        q === "" || 
+        issue.description?.toLowerCase().includes(q) ||
+        issue.order_number?.toLowerCase().includes(q);
+      
+      const matchesSeverity = activeSeverity === "All" || issue.severity === activeSeverity;
+
+      return matchesSearch && matchesSeverity;
+    });
+  }, [issues, searchQuery, activeSeverity]);
+
+  const issuesByMachine = useMemo(() => {
+    return filteredIssues.reduce((acc, issue) => {
+      if (!acc[issue.machine_id]) {
+        acc[issue.machine_id] = { order_number: issue.order_number, issues: [] };
+      }
+      acc[issue.machine_id].issues.push(issue);
+      return acc;
+    }, {} as Record<string, { order_number: string, issues: Defect[] }>);
+  }, [filteredIssues]);
+
   if (loading) return <div className={styles.loading}>LOADING {title.toUpperCase()}...</div>;
-
-  const uniqueSeverities = Array.from(new Set(issues.map(d => d.severity))).filter(Boolean);
-
-  const filteredIssues = issues.filter(issue => {
-    const matchesSearch = 
-      searchQuery === "" || 
-      issue.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      issue.order_number?.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesSeverity = activeSeverity === "All" || issue.severity === activeSeverity;
-
-    return matchesSearch && matchesSeverity;
-  });
-
-  const issuesByMachine = filteredIssues.reduce((acc, issue) => {
-    if (!acc[issue.machine_id]) {
-      acc[issue.machine_id] = { order_number: issue.order_number, issues: [] };
-    }
-    acc[issue.machine_id].issues.push(issue);
-    return acc;
-  }, {} as Record<string, { order_number: string, issues: Defect[] }>);
 
   return (
     <main className={styles.container}>

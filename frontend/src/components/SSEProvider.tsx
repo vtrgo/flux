@@ -77,6 +77,12 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
       const set = listenersRef.current.get(event);
       if (set) {
         set.delete(callback);
+        if (set.size === 0) {
+          listenersRef.current.delete(event);
+          if (eventSourceRef.current) {
+            eventSourceRef.current.removeEventListener(event, handleEvent.current);
+          }
+        }
       }
     };
   };
