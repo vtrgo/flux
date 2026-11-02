@@ -1,6 +1,7 @@
 import React from 'react';
 import styles from './DisplayMachineRow.module.css';
 import { Machine, DefectSummary } from '../types';
+import { formatFatDate, calculateDaysLate } from '../lib/dateUtils';
 
 interface DisplayMachineRowProps {
   machine: Machine & { 
@@ -8,9 +9,10 @@ interface DisplayMachineRowProps {
     machine_totals?: { total_open: number; total_pending: number };
   };
   departments: string[];
+  timezone?: string;
 }
 
-export function DisplayMachineRow({ machine, departments }: DisplayMachineRowProps) {
+export function DisplayMachineRow({ machine, departments, timezone }: DisplayMachineRowProps) {
   // Helper to get summary for a department
   const getSummary = (dept: string) => {
     return machine.departmentDefects?.find(d => d.assigned_department === dept);
@@ -19,12 +21,27 @@ export function DisplayMachineRow({ machine, departments }: DisplayMachineRowPro
   const totalOpen = machine.machine_totals?.total_open || 0;
   const totalPending = machine.machine_totals?.total_pending || 0;
 
+  const daysLate = machine.fat_date ? calculateDaysLate(machine.fat_date, timezone) : 0;
+  const isFatOverdue = daysLate > 0 && machine.status !== 'shipped';
+
   return (
     <div className={styles.row}>
       <div className={styles.borderedArea}>
         <div className={styles.machineInfo}>
           <h3 className={styles.machineName}>{machine.order_number}</h3>
-          <div className={styles.machineModel}>{machine.model_type}</div>
+          <div className={styles.machineModel}>
+            <span>{machine.model_type}</span>
+            {machine.fat_date && (
+              <span style={{ 
+                marginLeft: '0.5rem', 
+                fontSize: '0.85rem', 
+                color: isFatOverdue ? '#f87171' : 'var(--vtr-theme-text-muted, #94a3b8)',
+                fontWeight: isFatOverdue ? 700 : 400
+              }}>
+                &bull; FAT: {formatFatDate(machine.fat_date, '—', timezone)} {isFatOverdue ? `(+${daysLate}d LATE)` : ''}
+              </span>
+            )}
+          </div>
         </div>
 
         {departments.map(dept => {

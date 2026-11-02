@@ -152,6 +152,43 @@ export function calculateProjectDaysLate(machines?: { fat_date?: string | null }
 }
 
 /**
+ * Calculates days variance between today and a target date in the specified timezone.
+ * Returns positive if overdue (days late), negative if remaining (days ahead), or 0.
+ */
+export function calculateDaysVariance(targetDateStr?: string | null, timezone: string = DEFAULT_SITE_TIMEZONE): number {
+  if (!targetDateStr) return 0;
+  const targetDateInput = toCalendarDateInput(targetDateStr, timezone);
+  const [tarYStr, tarMStr, tarDStr] = targetDateInput.split('-');
+  const tarY = parseInt(tarYStr, 10);
+  const tarM = parseInt(tarMStr, 10);
+  const tarD = parseInt(tarDStr, 10);
+  if (isNaN(tarY) || isNaN(tarM) || isNaN(tarD)) return 0;
+
+  const now = new Date();
+  let todayY: number, todayM: number, todayD: number;
+  try {
+    const todayParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now).split('-');
+    todayY = parseInt(todayParts[0], 10);
+    todayM = parseInt(todayParts[1], 10);
+    todayD = parseInt(todayParts[2], 10);
+  } catch {
+    todayY = now.getFullYear();
+    todayM = now.getMonth() + 1;
+    todayD = now.getDate();
+  }
+
+  const todayUtc = Date.UTC(todayY, todayM - 1, todayD);
+  const tarUtc = Date.UTC(tarY, tarM - 1, tarD);
+
+  return Math.floor((todayUtc - tarUtc) / (1000 * 60 * 60 * 24));
+}
+
+/**
  * Formats a point-in-time timestamp (e.g. issue created_at) into the site timezone.
  */
 export function formatTimestamp(dateString?: string | null, timezone: string = DEFAULT_SITE_TIMEZONE, options?: Intl.DateTimeFormatOptions): string {
