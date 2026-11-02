@@ -2,7 +2,7 @@ package version
 
 // Build-time variables injected via -ldflags
 var (
-	Version   = "v1.9.0"
+	Version   = "v1.9.1"
 	Commit    = "unknown"
 	BuildDate = "unknown"
 )
