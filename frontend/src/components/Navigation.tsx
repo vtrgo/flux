@@ -49,6 +49,18 @@ export function Navigation() {
     <div className={styles.navContainer}>
       <Link href="/" className={getClassName("/")}>Dashboard</Link>
       <Link 
+        href="/reports" 
+        className={getClassName("/reports")}
+      >
+        Weekly Report
+      </Link>
+      <Link 
+        href="/timesheet" 
+        className={getClassName("/timesheet")}
+      >
+        Timesheet
+      </Link>
+      <Link 
         href="/quality" 
         className={getClassName("/quality")}
       >
@@ -65,12 +77,6 @@ export function Navigation() {
         className={getClassName("/rework")}
       >
         Rework Tracker
-      </Link>
-      <Link 
-        href="/timesheet" 
-        className={getClassName("/timesheet")}
-      >
-        Timesheet
       </Link>
 
       <div className={styles.dropdownContainer} ref={dropdownRef}>

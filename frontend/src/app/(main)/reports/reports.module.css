@@ -1,0 +1,319 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-bottom: 1px solid var(--vtr-card-border, #334155);
+  padding-bottom: 1.25rem;
+}
+
+.titleArea h1 {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  letter-spacing: -0.02em;
+}
+
+.titleArea p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.scopeSelector {
+  display: flex;
+  background: var(--bg-secondary, #1e293b);
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.scopeBtn {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--text-secondary, #94a3b8);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.scopeBtnActive {
+  background: var(--vtr-theme-primary, #0284c7);
+  color: #ffffff;
+}
+
+.scorecardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.scorecard {
+  background: var(--bg-card, #1e293b);
+  border: 1px solid var(--vtr-card-border, #334155);
+  border-radius: 8px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.scorecard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.cardOnTime::before {
+  background: #10b981;
+}
+
+.cardLate::before {
+  background: #ef4444;
+}
+
+.cardAtRisk::before {
+  background: #f59e0b;
+}
+
+.cardHours::before {
+  background: #0284c7;
+}
+
+.scorecardTitle {
+  font-size: 0.825rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #94a3b8);
+  margin-bottom: 0.5rem;
+}
+
+.scorecardValue {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-primary, #f8fafc);
+  margin-bottom: 0.35rem;
+}
+
+.scorecardSubtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.laborSection {
+  background: var(--bg-card, #1e293b);
+  border: 1px solid var(--vtr-card-border, #334155);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.sectionTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  margin: 0 0 1rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.deptGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.deptCard {
+  background: var(--bg-secondary, #0f172a);
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.deptName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+  text-transform: capitalize;
+  margin-bottom: 0.25rem;
+}
+
+.deptHours {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--vtr-theme-primary, #38bdf8);
+}
+
+.tableSection {
+  background: var(--bg-card, #1e293b);
+  border: 1px solid var(--vtr-card-border, #334155);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tableHeaderBar {
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--vtr-card-border, #334155);
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.reportTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.reportTable th {
+  background: var(--bg-secondary, #0f172a);
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--vtr-card-border, #334155);
+}
+
+.reportTable td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-primary, #f8fafc);
+  vertical-align: middle;
+}
+
+.reportTable tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badgeOnTime {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badgeLate {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.badgeAtRisk {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badgeStatus {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.varianceLate {
+  color: #f87171;
+  font-weight: 600;
+}
+
+.varianceOnTime {
+  color: #34d399;
+}
+
+.varianceAtRisk {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.machinePill {
+  display: inline-block;
+  background: var(--bg-secondary, #0f172a);
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary, #94a3b8);
+  margin-right: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.machinePillLate {
+  border-color: #ef4444;
+  color: #f87171;
+}
+
+.loading, .empty {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-secondary, #94a3b8);
+  font-size: 1rem;
+}
+
+@media print {
+  .actions, .scopeSelector, :global(.vtr-header) {
+    display: none !important;
+  }
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .scorecard, .laborSection, .tableSection {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .reportTable th {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+  }
+  .reportTable td {
+    color: #0f172a !important;
+  }
+}
