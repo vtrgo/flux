@@ -118,6 +118,20 @@ export function useTimesheetData(selectedMachineId?: string) {
     }
   });
 
+  useSSE('project_task_created', (newTask: ProjectTask) => {
+    if (selectedMachineId && newTask.machine_id === selectedMachineId) {
+      fetchMachineSummary(selectedMachineId);
+      fetchMachineLaborCorrelation(selectedMachineId);
+    }
+  });
+
+  useSSE('project_task_updated', (updatedTask: ProjectTask) => {
+    if (selectedMachineId && updatedTask.machine_id === selectedMachineId) {
+      fetchMachineSummary(selectedMachineId);
+      fetchMachineLaborCorrelation(selectedMachineId);
+    }
+  });
+
   useSSE('timesheet_task_updated', (updatedTask: ProjectTask) => {
     if (selectedMachineId && updatedTask.machine_id === selectedMachineId) {
       fetchMachineSummary(selectedMachineId);
@@ -284,12 +298,14 @@ export function useTimesheetData(selectedMachineId?: string) {
   };
 
   // SSE listeners for weekly timesheet lifecycle
-  useSSE('weekly_timesheet_updated', (updated: WeeklyTimesheet) => {
+  const handleWeeklyTimesheetUpdate = (updated: WeeklyTimesheet) => {
     if (weeklyTimesheet && weeklyTimesheet.id === updated.id) {
       setWeeklyTimesheet(updated);
     }
     setApprovals(prev => prev.map(t => t.id === updated.id ? updated : t));
-  });
+  };
+  useSSE('weekly_timesheet_updated', handleWeeklyTimesheetUpdate);
+  useSSE('timesheet_updated', handleWeeklyTimesheetUpdate);
 
   useSSE('weekly_timesheet_submitted', (updated: WeeklyTimesheet) => {
     if (weeklyTimesheet && weeklyTimesheet.id === updated.id) {
@@ -342,17 +358,6 @@ export function useTimesheetData(selectedMachineId?: string) {
     await fetchApi(`department-tasks/${id}`, { method: 'DELETE' });
     setDepartmentTasks(prev => prev.filter(t => t.id !== id));
   };
-
-  useSSE('department_task_created', (newTask: DepartmentTask) => {
-    setDepartmentTasks(prev => {
-      if (prev.find(t => t.id === newTask.id)) return prev;
-      return [newTask, ...prev];
-    });
-  });
-
-  useSSE('department_task_updated', (updated: DepartmentTask) => {
-    setDepartmentTasks(prev => prev.map(t => t.id === updated.id ? updated : t));
-  });
 
   return {
     myEntries,

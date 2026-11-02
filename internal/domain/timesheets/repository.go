@@ -104,6 +104,9 @@ func (r *sqlRepository) GetDepartmentTasks(ctx context.Context, department strin
 		}
 		tasks = append(tasks, t)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return tasks, nil
 }
 
@@ -188,6 +191,9 @@ func (r *sqlRepository) GetMachineTasks(ctx context.Context, machineID uuid.UUID
 			t.TaskID = &taskID.UUID
 		}
 		tasks = append(tasks, t)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return tasks, nil
 }
@@ -338,6 +344,9 @@ func (r *sqlRepository) GetQuotingReviewReport(ctx context.Context) ([]models.Ma
 			}
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return summaries, nil
 }
 
@@ -460,6 +469,9 @@ func (r *sqlRepository) GetMachineLaborCorrelation(ctx context.Context, machineI
 			deptRollup.BurnPercentage = (deptRollup.ConsumedHours / deptRollup.AssignedHours) * 100.0
 		}
 		report.DepartmentBreakdown[item.Department] = deptRollup
+	}
+	if err := rows.Err(); err != nil {
+		return report, err
 	}
 
 	report.NetVariance = report.TotalConsumedHours - report.TotalAssignedHours
@@ -734,6 +746,9 @@ func (r *sqlRepository) GetTimeEntries(ctx context.Context, userID *uuid.UUID, m
 		}
 		entries = append(entries, e)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return entries, nil
 }
 
@@ -881,6 +896,9 @@ func (r *sqlRepository) FetchWeeklyTimesheet(ctx context.Context, timesheetID uu
 			e.DefectID = &defID.UUID
 		}
 		wt.Entries = append(wt.Entries, e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 
 	return &wt, nil
@@ -1245,6 +1263,9 @@ func (r *sqlRepository) GetTimesheetApprovals(ctx context.Context, deptFilter, s
 			wt.ApprovedBy = &approvedBy.UUID
 		}
 		list = append(list, wt)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 
 	return list, nil

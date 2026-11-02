@@ -177,7 +177,6 @@ export function formatTimestamp(dateString?: string | null, timezone: string = D
 }
 
 /**
-/**
  * Returns the Sunday (YYYY-MM-DD) for a given date or string (the first day of the work week).
  * If omitted, defaults to Sunday of the current week.
  */

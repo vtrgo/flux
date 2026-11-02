@@ -477,6 +477,7 @@ func (s *Server) handleSaveWeeklyTimesheet(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	BroadcastEvent("weekly_timesheet_updated", saved)
 	BroadcastEvent("timesheet_updated", saved)
 	respondJSON(w, http.StatusOK, saved)
 }
