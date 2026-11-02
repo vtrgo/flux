@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VTR Flux - Production Reporting & Operational Alignment Meeting Guide</title>
+<style>
+  @page {
+    size: letter;
+    margin: 12mm 14mm 12mm 14mm;
+  }
+  
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    line-height: 1.35;
+    font-size: 8.5pt;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    page-break-after: always;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .page:last-child {
+    page-break-after: avoid;
+  }
+
+  /* Header Bar */
+  .header-container {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .title-group h1 {
+    font-size: 15pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .title-group .subtitle {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #0284c7;
+    margin: 0;
+  }
+
+  .meta-box {
+    text-align: right;
+    font-size: 7.8pt;
+    color: #64748b;
+    line-height: 1.3;
+  }
+
+  .meta-box strong {
+    color: #1e293b;
+  }
+
+  /* Callout Boxes */
+  .callout-box {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0284c7;
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .callout-box.warning {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #d97706;
+  }
+
+  .callout-box.navy {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    border-left-color: #0f172a;
+  }
+
+  .callout-box.success {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    border-left-color: #16a34a;
+  }
+
+  .callout-title {
+    font-size: 8.8pt;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tag-badge {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 7pt;
+    font-weight: 800;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .tag-amber { background: #d97706; color: #ffffff; }
+  .tag-navy { background: #0f172a; color: #ffffff; }
+  .tag-red { background: #dc2626; color: #ffffff; }
+  .tag-green { background: #16a34a; color: #ffffff; }
+
+  .callout-box.warning .callout-title { color: #92400e; }
+  .callout-box.navy .callout-title { color: #0f172a; }
+  .callout-box.success .callout-title { color: #166534; }
+
+  .callout-content {
+    font-size: 8.3pt;
+    color: #334155;
+    line-height: 1.38;
+  }
+
+  /* Section Titles */
+  .section-title {
+    font-size: 9.8pt;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 3px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-badge {
+    font-size: 7.2pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background-color: #e0f2fe;
+    color: #0369a1;
+    text-transform: uppercase;
+  }
+
+  /* Tables */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+  }
+
+  .styled-table th {
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-size: 7.8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 5px 8px;
+    border: 1px solid #0f172a;
+  }
+
+  .styled-table td {
+    padding: 5px 8px;
+    font-size: 8pt;
+    border: 1px solid #e2e8f0;
+    vertical-align: top;
+    line-height: 1.32;
+  }
+
+  .styled-table tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+
+  .agenda-time {
+    font-weight: 700;
+    color: #0284c7;
+    white-space: nowrap;
+    width: 75px;
+  }
+
+  .agenda-topic {
+    font-weight: 700;
+    color: #0f172a;
+    width: 160px;
+  }
+
+  /* Two Column Layout */
+  .two-column {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .column {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 8px 10px;
+  }
+
+  .column-header {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .badge-pm {
+    background-color: #dbeafe;
+    color: #1e40af;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 7.2pt;
+    font-weight: 700;
+  }
+
+  .badge-leads {
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 7.2pt;
+    font-weight: 700;
+  }
+
+  /* Question Lists */
+  .question-list {
+    margin: 0;
+    padding-left: 14px;
+  }
+
+  .question-list li {
+    margin-bottom: 6px;
+    color: #334155;
+    font-size: 8pt;
+    line-height: 1.32;
+  }
+
+  .question-list li strong {
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  /* Traps Grid */
+  .traps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .trap-card {
+    border: 1px solid #fee2e2;
+    background-color: #fef2f2;
+    border-left: 3px solid #ef4444;
+    padding: 6px 9px;
+    border-radius: 4px;
+  }
+
+  .trap-card h4 {
+    margin: 0 0 2px 0;
+    font-size: 8.5pt;
+    color: #991b1b;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .trap-card p {
+    margin: 0;
+    font-size: 7.6pt;
+    color: #7f1d1d;
+    line-height: 1.25;
+  }
+
+  /* Badges */
+  .badge-input {
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 7pt;
+  }
+
+  .badge-output {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 7pt;
+  }
+
+  /* Worksheet */
+  .worksheet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+  }
+
+  .worksheet-box {
+    border: 1px dashed #94a3b8;
+    background-color: #f8fafc;
+    border-radius: 4px;
+    padding: 6px 8px;
+    min-height: 58px;
+  }
+
+  .worksheet-label {
+    font-size: 7.6pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #334155;
+    margin-bottom: 2px;
+  }
+
+  .worksheet-prompt {
+    font-size: 7.2pt;
+    color: #94a3b8;
+    font-style: italic;
+  }
+
+  .footer-bar {
+    font-size: 7.5pt;
+    color: #94a3b8;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 4px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==========================================
+       PAGE 1: STRATEGIC FRAMING & MEETING AGENDA
+       ========================================== -->
+  <div class="page">
+    <div>
+      <div class="header-container">
+        <div class="title-group">
+          <h1>VTR Flux: Production Reporting Alignment</h1>
+          <div class="subtitle">Operational Requirements & Floor Adoption Strategy Guide</div>
+        </div>
+        <div class="meta-box">
+          <strong>Participants:</strong> Plant Manager & 1st Level Team Leads<br>
+          <strong>Scope:</strong> Production Reporting & Adoption Pivot<br>
+          <strong>Platform:</strong> VTR Feeder Solutions MES (Flux)
+        </div>
+      </div>
+
+      <!-- The Direct Opening Script -->
+      <div class="callout-box warning">
+        <div class="callout-title">
+          <span class="tag-badge tag-amber">OPENING SCRIPT</span>
+          <span>Addressing Zero Initial Floor Traction Head-On</span>
+        </div>
+        <div class="callout-content">
+          <em>"We built Flux with high expectations, but the ground truth today is that we have zero traction on the shop floor. Nobody is using it. That is not your failure—it means the software was designed around data collection rather than how you actually run your departments day-to-day. Today is not a software tutorial, and nobody is here to force a tool that doesn't work. We are here to agree on the true business requirements of production reporting, identify what slows your team down, and make Flux work for your shift or get out of your way."</em>
+        </div>
+      </div>
+
+      <!-- The Core Operating Rule -->
+      <div class="callout-box navy">
+        <div class="callout-title">
+          <span class="tag-badge tag-navy">CORE LAW</span>
+          <span>The Non-Negotiable "Give-to-Get Contract"</span>
+        </div>
+        <div class="callout-content">
+          <strong>No floor adoption = No accurate production reporting.</strong> The Plant Manager cannot get accurate lead-time, bottleneck, or FAT readiness data if leads do not update status. But leads will not enter data if it feels like double-entry paperwork. <strong>For every 60 seconds of data a lead logs, Flux must give them back 3x that value</strong> (e.g., zero phone interruptions from PMs asking for status, instant blocker escalation, and crystal-clear daily job priorities).
+        </div>
+      </div>
+
+      <!-- 50-Minute Meeting Agenda -->
+      <div class="section-title">
+        <span>1. 50-Minute Structured Meeting Agenda</span>
+        <span class="section-badge">Facilitator Roadmap</span>
+      </div>
+
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th style="width: 80px;">Time</th>
+            <th style="width: 160px;">Discussion Module</th>
+            <th>Facilitator Goal & Core Deliverable</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="agenda-time">00 - 05 min</td>
+            <td class="agenda-topic">Honest Reality Check</td>
+            <td>Acknowledge zero usage openly. Disarm defensiveness; establish psychological safety. Frame the session around business workflow, not software blame.</td>
+          </tr>
+          <tr>
+            <td class="agenda-time">05 - 20 min</td>
+            <td class="agenda-topic">Current Floor Baseline</td>
+            <td>Unpack how each lead runs production right now: paper travelers, whiteboards, SharePoint, morning huddles. Where does tracking break down?</td>
+          </tr>
+          <tr>
+            <td class="agenda-time">20 - 35 min</td>
+            <td class="agenda-topic">Defining Reporting Needs</td>
+            <td>Contrast Plant Manager requirements (macro throughput, bottleneck alerts, FAT risk) vs. Team Lead operational needs (dispatch queue, missing parts).</td>
+          </tr>
+          <tr>
+            <td class="agenda-time">35 - 45 min</td>
+            <td class="agenda-topic">Floor Friction & Give-to-Get</td>
+            <td>Identify physical and software friction: terminal walking distance, oily hands, login barriers, redundant entry. Identify what leads demand in return.</td>
+          </tr>
+          <tr>
+            <td class="agenda-time">45 - 50 min</td>
+            <td class="agenda-topic">14-Day Pilot Commitment</td>
+            <td>Lock in ONE anchor department and ONE high-pain workflow to pilot. Agree on 2 immediate friction removals within 48 hours.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Traps to Avoid -->
+      <div class="section-title">
+        <span>2. The 4 Big Traps to Avoid in this Session</span>
+        <span class="section-badge">Facilitator Warnings</span>
+      </div>
+
+      <div class="traps-grid">
+        <div class="trap-card">
+          <h4><span class="tag-badge tag-red">AVOID</span> Trap 1: The 'Feature Parade' Demo</h4>
+          <p>Do NOT project Flux and click through tabs. Demos invite passive nodding. Keep screens off until someone asks to see a specific solution.</p>
+        </div>
+        <div class="trap-card">
+          <h4><span class="tag-badge tag-red">AVOID</span> Trap 2: The 'Compliance Lecture'</h4>
+          <p>Never say <em>'Management requires this.'</em> Mandates without workflow buy-in produce fake compliance, bad data, or passive resistance.</p>
+        </div>
+        <div class="trap-card">
+          <h4><span class="tag-badge tag-red">AVOID</span> Trap 3: Asking 'What Features Do You Want?'</h4>
+          <p>Do not ask for software feature requests. Ask workflow questions: <em>'Where did your day get derailed yesterday?'</em> and <em>'What parts were missing?'</em></p>
+        </div>
+        <div class="trap-card">
+          <h4><span class="tag-badge tag-red">AVOID</span> Trap 4: Boiling the Ocean</h4>
+          <p>Do not attempt to roll out Flux to all 8 departments at once. Launching everywhere simultaneously guarantees failing. Pilot with one champion first.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>VTR Feeder Solutions &bull; Flux MES Operational Alignment</span>
+      <span>Page 1 of 3</span>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       PAGE 2: STAKEHOLDER PROBING QUESTIONS
+       ========================================== -->
+  <div class="page">
+    <div>
+      <div class="header-container">
+        <div class="title-group">
+          <h1>Stakeholder Discovery & Floor Diagnostics</h1>
+          <div class="subtitle">Extracting Real Business Requirements from Plant Leadership & Leads</div>
+        </div>
+        <div class="meta-box">
+          <strong>Module:</strong> Discovery Questions<br>
+          <strong>Target:</strong> Uncovering Bottlenecks & Friction
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>3. Targeted Probing Questions by Operational Role</span>
+        <span class="section-badge">Facilitator Inquiry</span>
+      </div>
+
+      <div class="two-column">
+        <!-- Plant Manager Column -->
+        <div class="column">
+          <div class="column-header">
+            <span>Plant Manager Track</span>
+            <span class="badge-pm">Macro Visibility</span>
+          </div>
+          <ul class="question-list">
+            <li><strong>Status Discovery:</strong> <em>"When an executive or client asks where machine serial #X is right now, how do you find out? How many phone calls or shop-floor walks does that take?"</em></li>
+            <li><strong>Hidden Bottlenecks:</strong> <em>"Where does work routinely stall or hide in the plant? (Laser queue, outside vendor black oxide, engineering PDM approvals, missing fasteners?) What alert would catch that 48 hours earlier?"</em></li>
+            <li><strong>FAT & Shipping Surprises:</strong> <em>"What is the #1 surprise that delays Factory Acceptance Testing (FAT) or final shipment? Incomplete rework? Undocumented redlines? Missing components?"</em></li>
+            <li><strong>The 7:00 AM Command View:</strong> <em>"If you could open one dashboard screen at 7:00 AM, what 3 numbers or lists must be on it for you to feel 100% in command of plant velocity?"</em></li>
+            <li><strong>Labor Adherence:</strong> <em>"How are we currently tracking actual vs. quoted build hours across departments before a project blows past its budget?"</em></li>
+            <li><strong>Cost of Non-Conformance (CoNC):</strong> <em>"Do we know how much scrap and rework labor cost us last month? Where is that data currently captured?"</em></li>
+          </ul>
+        </div>
+
+        <!-- Team Leads Column -->
+        <div class="column">
+          <div class="column-header">
+            <span>Team Leads Track</span>
+            <span class="badge-leads">Shop Floor Reality</span>
+          </div>
+          <ul class="question-list">
+            <li><strong>Daily Dispatch & Priority:</strong> <em>"When your shift starts, how do your operators know what job to work on next? Who sets that priority, and what happens when it changes mid-day?"</em></li>
+            <li><strong>Blocker & Defect Escalation:</strong> <em>"When a part doesn't fit, a hole is mislocated, or a tote is short parts, what do you do? Who gets notified, and where is that record kept?"</em></li>
+            <li><strong>Double-Entry Exhaustion:</strong> <em>"What spreadsheets, travelers, whiteboards, or ERP screens are you forced to update right now? If Flux asks for that same data, where is the overlap?"</em></li>
+            <li><strong>Hardware & Floor Environment:</strong> <em>"Where are you physically standing during your shift? Are desktop terminals too far away? Is typing with gloves impractical? Would a tablet or QR scanner work better?"</em></li>
+            <li><strong>The 'Interruption Tax':</strong> <em>"How many times a day do PMs or Engineers interrupt your flow to ask 'Is this done yet?' What if Flux answered that for them automatically?"</em></li>
+            <li><strong>Engineering Rework (SOP 1-003):</strong> <em>"When modified or rework parts arrive at your station, how do you know if engineering released the PDM model, or if it's approved to cut/build?"</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Deep Floor Diagnostics -->
+      <div class="section-title">
+        <span>4. The 3 Physical Friction Tests (Evaluate with Leads)</span>
+        <span class="section-badge">Usability Audit</span>
+      </div>
+
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th style="width: 150px;">Friction Dimension</th>
+            <th style="width: 230px;">The Shop Floor Reality</th>
+            <th>Immediate Flux Fix / Action Required</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Proximity & Physical Barrier</strong></td>
+            <td>Leads are on their feet, wearing PPE/gloves, 40 feet away from desktop computers. Walking to a PC breaks work rhythm.</td>
+            <td>Deploy dedicated touch tablet stations at Department Hubs (Assembly, Machine Shop, Kitting) with high-contrast, large touch targets.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Modal & Form Complexity</strong></td>
+            <td>Opening an issue or logging a rework part requires filling out 10+ text fields, dropdowns, and classifications.</td>
+            <td>Prune required intake fields down to 3: (1) Machine/Project, (2) Problem description, (3) Optional photo attachment. Autofill the rest.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Authentication & Session Drops</strong></td>
+            <td>Leads get logged out after inactivity, requiring re-typing complex passwords on greasy keyboards.</td>
+            <td>Implement shop-floor station persistence or fast PIN / barcode badge switching for floor terminals.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-bar">
+      <span>VTR Feeder Solutions &bull; Flux MES Operational Alignment</span>
+      <span>Page 2 of 3</span>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       PAGE 3: INPUT VS OUTPUT & PILOT WORKSHEET
+       ========================================== -->
+  <div class="page">
+    <div>
+      <div class="header-container">
+        <div class="title-group">
+          <h1>Production Reporting Architecture & Pilot Plan</h1>
+          <div class="subtitle">Turning Minimal Floor Data into Executive Production Intelligence</div>
+        </div>
+        <div class="meta-box">
+          <strong>Outcome:</strong> 14-Day Pilot Commitment<br>
+          <strong>Scope:</strong> Measurable Plant Adoption
+        </div>
+      </div>
+
+      <!-- Input vs Output Matrix -->
+      <div class="section-title">
+        <span>5. Minimum Viable Input vs. Executive Production Reporting</span>
+        <span class="section-badge">The Value Loop</span>
+      </div>
+
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th style="width: 120px;">Operational Area</th>
+            <th style="width: 250px;">What Floor Leads Input (Max 30-60s) <span class="badge-input">Floor</span></th>
+            <th>What Leadership Gets Out (Real-Time) <span class="badge-output">Executive</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>WIP Pacing & Dispatch</strong><br><small style="color:#64748b;">Machine Shop, Laser, Assembly</small></td>
+            <td>1-click status change on department card:<br><code>Queued</code> &rarr; <code>In Progress</code> &rarr; <code>Complete</code></td>
+            <td><strong>Live Plant WIP Heatmap:</strong> Real-time stage velocity, bottleneck alerts, and departmental backlog without walking the floor.</td>
+          </tr>
+          <tr>
+            <td><strong>Defects & Blockers</strong><br><small style="color:#64748b;">All Departments</small></td>
+            <td>Press hotkey <code>C</code>, snap photo on tablet, tag machine number & brief problem description.</td>
+            <td><strong>Bottleneck & Shortage Dashboard:</strong> Stalled machine alarms, engineering redline queue, and supplier defect trends before FAT.</td>
+          </tr>
+          <tr>
+            <td><strong>SOP 1-003 Rework</strong><br><small style="color:#64748b;">Design, PM, Shop, Kitting</small></td>
+            <td>Scan/log traveler at rework desk drop; confirm PDM model release before cutting.</td>
+            <td><strong>Cost of Non-Conformance (CoNC):</strong> Exact rework scrap costs, labor hours burned, and vendor turnaround tracking.</td>
+          </tr>
+          <tr>
+            <td><strong>Assembly & Totes</strong><br><small style="color:#64748b;">Kitting, Sub & Master Assembly</small></td>
+            <td>Toggle tote assembly checklist items; flag missing BOM fasteners or components.</td>
+            <td><strong>FAT Readiness Gate:</strong> Automated system gate preventing machines from shipping with incomplete assemblies or open NCRs.</td>
+          </tr>
+          <tr>
+            <td><strong>Labor & Timesheets</strong><br><small style="color:#64748b;">All Floor Personnel</small></td>
+            <td>End-of-shift allocation grid entering daily hours by machine & project number.</td>
+            <td><strong>Job Cost Variance:</strong> Planned vs. actual labor hours per project; automated payroll-ready export eliminating paper timesheets.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 14-Day Pilot Commitment -->
+      <div class="section-title">
+        <span>6. The 14-Day Pilot Agreement (Action Worksheet)</span>
+        <span class="section-badge">Immediate Commitment</span>
+      </div>
+
+      <div class="worksheet-grid">
+        <div class="worksheet-box">
+          <div class="worksheet-label">1. Chosen Anchor Pilot Department & Lead</div>
+          <div class="worksheet-prompt">Recommendation: Assembly (FAT Readiness Gate) OR Machine Shop (SOP 1-003 Rework Intake)</div>
+          <div style="margin-top: 12px; border-bottom: 1px solid #cbd5e1; width: 95%;"></div>
+        </div>
+        <div class="worksheet-box">
+          <div class="worksheet-label">2. #1 Report Required by Plant Manager</div>
+          <div class="worksheet-prompt">Recommendation: Daily 7:00 AM Active WIP, Stalled Machines & Blocker Summary</div>
+          <div style="margin-top: 12px; border-bottom: 1px solid #cbd5e1; width: 95%;"></div>
+        </div>
+        <div class="worksheet-box">
+          <div class="worksheet-label">3. Two Floor Friction Points to Eliminate (Within 48h)</div>
+          <div class="worksheet-prompt">Action: Prune non-essential form fields; install dedicated touch terminal at station</div>
+          <div style="margin-top: 12px; border-bottom: 1px solid #cbd5e1; width: 95%;"></div>
+        </div>
+        <div class="worksheet-box">
+          <div class="worksheet-label">4. 14-Day Check-in Date & Success Metric</div>
+          <div class="worksheet-prompt">Target: 100% of pilot department blockers & status changes logged in Flux for 10 straight shifts</div>
+          <div style="margin-top: 12px; border-bottom: 1px solid #cbd5e1; width: 95%;"></div>
+        </div>
+      </div>
+
+      <!-- Facilitator Closing Note -->
+      <div class="callout-box success" style="margin-top: 8px;">
+        <div class="callout-title">
+          <span class="tag-badge tag-green">CLOSING SCRIPT</span>
+          <span>Facilitator Closing Commitment</span>
+        </div>
+        <div class="callout-content" style="color: #14532d;">
+          <em>"Thank you for being candid. We are not asking everyone to change their entire day on Monday. We are committing to fixing the friction points in [Pilot Department] by Wednesday. For the next 14 days, all we ask is that [Lead Name] and their team test this single workflow. If it doesn't make their job easier and give the Plant Manager the visibility needed, we will adjust it again until it does."</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>VTR Feeder Solutions &bull; Flux MES Operational Alignment</span>
+      <span>Page 3 of 3</span>
+    </div>
+  </div>
+
+</body>
+</html>
