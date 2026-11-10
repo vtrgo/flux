@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VTR Flux - MES Substrate & Labor Quoting Intelligence Plan</title>
+<style>
+  @page {
+    size: letter;
+    margin: 10mm 12mm 10mm 12mm;
+  }
+  
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    line-height: 1.35;
+    font-size: 8.4pt;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    page-break-after: always;
+    height: 100%;
+    min-height: 255mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 2mm;
+  }
+
+  .page:last-child {
+    page-break-after: avoid;
+  }
+
+  /* Header Bar */
+  .header-container {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .title-group h1 {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .title-group .subtitle {
+    font-size: 8.8pt;
+    font-weight: 600;
+    color: #0284c7;
+    margin: 0;
+  }
+
+  .meta-box {
+    text-align: right;
+    font-size: 7.4pt;
+    color: #64748b;
+    line-height: 1.25;
+  }
+
+  .meta-box strong {
+    color: #1e293b;
+  }
+
+  /* Section Titles */
+  .section-title {
+    font-size: 9.4pt;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 2px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-badge {
+    font-size: 6.8pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background-color: #e0f2fe;
+    color: #0369a1;
+    text-transform: uppercase;
+  }
+
+  /* Callout Boxes */
+  .callout-box {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0284c7;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-bottom: 7px;
+  }
+
+  .callout-box.warning {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #d97706;
+  }
+
+  .callout-box.navy {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    border-left-color: #0f172a;
+  }
+
+  .callout-box.success {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    border-left-color: #16a34a;
+  }
+
+  .callout-title {
+    font-size: 8.2pt;
+    font-weight: 700;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .callout-box.warning .callout-title { color: #92400e; }
+  .callout-box.navy .callout-title { color: #0f172a; }
+  .callout-box.success .callout-title { color: #166534; }
+
+  .callout-content {
+    font-size: 8pt;
+    color: #334155;
+    line-height: 1.35;
+  }
+
+  /* Grid Layouts */
+  .two-column {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .column {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 7px 8px;
+  }
+
+  .column-header {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .three-column {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 7px;
+  }
+
+  .three-column .column {
+    flex: 1;
+  }
+
+  /* Tag Badges */
+  .tag-badge {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 6.8pt;
+    font-weight: 800;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .tag-amber { background: #d97706; color: #ffffff; }
+  .tag-navy { background: #0f172a; color: #ffffff; }
+  .tag-blue { background: #0284c7; color: #ffffff; }
+  .tag-green { background: #16a34a; color: #ffffff; }
+  .tag-red { background: #dc2626; color: #ffffff; }
+
+  /* Tables */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 7px;
+  }
+
+  .styled-table th {
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-size: 7.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 4px 6px;
+    border: 1px solid #0f172a;
+  }
+
+  .styled-table td {
+    padding: 4px 6px;
+    font-size: 7.6pt;
+    border: 1px solid #e2e8f0;
+    vertical-align: top;
+    line-height: 1.28;
+  }
+
+  .styled-table tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+
+  .num-cell {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+  }
+
+  /* Diagram Containers */
+  .diagram-container {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 6px;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Footer */
+  .footer-container {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.8pt;
+    color: #64748b;
+  }
+
+  p {
+    margin: 0 0 5px 0;
+  }
+
+  ul, ol {
+    margin: 0 0 5px 0;
+    padding-left: 15px;
+  }
+
+  li {
+    margin-bottom: 2.5px;
+  }
+
+  strong {
+    color: #0f172a;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================== PAGE 1 ========================================== -->
+<div class="page">
+  <div>
+    <div class="header-container">
+      <div class="title-group">
+        <h1>VTR Flux &bull; MES Substrate & Quoting Architecture</h1>
+        <div class="subtitle">A Blueprint for Shop-Floor Execution, Closed-Loop Labor Tracking, and Parametric Quoting</div>
+      </div>
+      <div class="meta-box">
+        <strong>VTR Feeder Solutions Inc.</strong><br>
+        Document Ref: <strong>VTR-ARCH-2026-01</strong><br>
+        Date: <strong>November 2026</strong> | Rev: <strong>1.0 Final</strong>
+      </div>
+    </div>
+
+    <div class="callout-box navy">
+      <div class="callout-title">
+        <span class="tag-badge tag-navy">EXECUTIVE VISION</span>
+        Flux as the Single-Executable Backbone for Growth
+      </div>
+      <div class="callout-content">
+        Flux was conceived as more than a shop-floor bug tracker; it is an industrial software substrate engineered to guide VTR from artisanal, memory-driven custom machine building into a scalable, high-throughput manufacturing execution system (MES). Built with a lean single-binary Go architecture and embedded modern web interfaces, Flux digitizes the machine lifecycle from sales kickoff to Factory Acceptance Testing (FAT), eliminating siloed spreadsheets, lost travelers, and tribal quoting memory.
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>1. What Flux Consists Of: The 5 Operational Pillars</span>
+      <span class="section-badge">System Core</span>
+    </div>
+
+    <div class="two-column">
+      <div class="column">
+        <div class="column-header">
+          <span>Pillar 1: Machine Hierarchy & BOM Logistics</span>
+          <span class="tag-badge tag-blue">Structure</span>
+        </div>
+        <p>Links sales orders to machine serials, Master Assemblies, Sub-Assemblies, and shop-floor tote fulfillment. Tracks component allocations and bill-of-materials readiness directly at assembly bays.</p>
+        <div class="column-header" style="margin-top: 6px;">
+          <span>Pillar 2: Real-Time Department Hubs</span>
+          <span class="tag-badge tag-navy">Execution</span>
+        </div>
+        <p>Dedicated Kanban hubs for <strong>Design</strong>, <strong>Kitting</strong>, <strong>Machine Shop</strong>, <strong>Laser</strong>, <strong>Assembly</strong>, <strong>Electrical Controls</strong>, <strong>Enclosures</strong>, and <strong>Quality</strong>. Telemetry is streamed live via Server-Sent Events (SSE).</p>
+      </div>
+
+      <div class="column">
+        <div class="column-header">
+          <span>Pillar 3: Non-Conformance & SOP 1-003 Rework</span>
+          <span class="tag-badge tag-amber">Quality</span>
+        </div>
+        <p>Digital travelers for defect tracking, formal NCR escalation, SolidWorks PDM revision validation, outside processing vendor tracking, after-hours desk drops, and controls schematic redline sign-offs.</p>
+        <div class="column-header" style="margin-top: 6px;">
+          <span>Pillar 4: Digital Gates & Financial Telemetry (CoNC)</span>
+          <span class="tag-badge tag-green">Enforcement</span>
+        </div>
+        <p>Enforces the <strong>FAT Readiness Gate</strong> (blocking machine shipping if open defects or unverified redlines exist) while automatically aggregating the <strong>Cost of Non-Conformance (CoNC)</strong> in labor and scrap.</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>2. Single-Binary Technical Architecture</span>
+      <span class="section-badge">Zero-Overhead Stack</span>
+    </div>
+
+    <div class="diagram-container">
+      <svg width="710" height="155" viewBox="0 0 710 155" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0284c7"/>
+            <stop offset="1%" stop-color="#0369a1"/>
+          </linearGradient>
+          <linearGradient id="slateGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="1%" stop-color="#0f172a"/>
+          </linearGradient>
+          <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+          </marker>
+        </defs>
+
+        <!-- Floor Devices -->
+        <rect x="15" y="15" width="130" height="55" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="80" y="36" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">Shop Floor Terminals</text>
+        <text x="80" y="49" font-size="7" fill="#475569" text-anchor="middle">Touchscreens &bull; Barcodes</text>
+        <text x="80" y="60" font-size="6.5" fill="#0284c7" text-anchor="middle">Hotkeys &bull; Micro-Punches</text>
+
+        <rect x="15" y="85" width="130" height="55" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="80" y="106" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">Office & Engineering</text>
+        <text x="80" y="119" font-size="7" fill="#475569" text-anchor="middle">CAD / SolidWorks PDM</text>
+        <text x="80" y="130" font-size="6.5" fill="#0284c7" text-anchor="middle">Quoting Portal &bull; PM Hub</text>
+
+        <!-- Connector Arrows to Go Engine -->
+        <path d="M 145 42 L 185 65" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <path d="M 145 112 L 185 85" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+        <!-- Core Go Engine -->
+        <rect x="190" y="20" width="240" height="115" rx="6" fill="url(#slateGrad)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="310" y="42" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">FLUX SINGLE-BINARY ENGINE</text>
+        <text x="310" y="55" font-size="7.5" fill="#7dd3fc" text-anchor="middle">Compiled Go 1.24+ &bull; Native http.ServeMux</text>
+
+        <!-- Inner Components -->
+        <rect x="205" y="65" width="100" height="30" rx="3" fill="#334155"/>
+        <text x="255" y="78" font-size="7" font-weight="700" fill="#ffffff" text-anchor="middle">REST & SSE Pipe</text>
+        <text x="255" y="88" font-size="6.5" fill="#94a3b8" text-anchor="middle">Real-time floor broadcast</text>
+
+        <rect x="315" y="65" width="100" height="30" rx="3" fill="#334155"/>
+        <text x="365" y="78" font-size="7" font-weight="700" fill="#ffffff" text-anchor="middle">Embedded Frontend</text>
+        <text x="365" y="88" font-size="6.5" fill="#94a3b8" text-anchor="middle">//go:embed Next.js export</text>
+
+        <rect x="205" y="100" width="210" height="25" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <text x="310" y="116" font-size="7" font-weight="700" fill="#38bdf8" text-anchor="middle">Worker Pool Notification & Adaptive Card Dispatcher</text>
+
+        <!-- Connectors from Engine to Database & External -->
+        <path d="M 430 55 L 485 55" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <path d="M 430 100 L 485 100" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+        <!-- Database -->
+        <rect x="490" y="25" width="195" height="50" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="587" y="44" font-size="8.5" font-weight="700" fill="#0f172a" text-anchor="middle">PostgreSQL Database</text>
+        <text x="587" y="56" font-size="7" fill="#475569" text-anchor="middle">Relational Schema &bull; ACID Guarantees</text>
+        <text x="587" y="66" font-size="6.5" fill="#0284c7" text-anchor="middle">Tasks &bull; Machine BOMs &bull; NCRs &bull; Quoting</text>
+
+        <!-- Integrations -->
+        <rect x="490" y="85" width="195" height="50" rx="5" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="587" y="104" font-size="8.5" font-weight="700" fill="#0f172a" text-anchor="middle">Enterprise Integrations</text>
+        <text x="587" y="116" font-size="7" fill="#475569" text-anchor="middle">Microsoft Teams / Power Automate</text>
+        <text x="587" y="126" font-size="6.5" fill="#16a34a" text-anchor="middle">Outlook Webhooks &bull; ERP / Payroll Exports</text>
+      </svg>
+    </div>
+
+    <div class="callout-box success">
+      <div class="callout-title">
+        <span class="tag-badge tag-green">ENTERPRISE STRENGTH</span>
+        Low Overhead, Zero Maintenance On-Premise Footprint
+      </div>
+      <div class="callout-content">
+        Unlike bloated third-party MES suites that cost $100K+ in license fees and demand dedicated IT teams, Flux compiles into a single executable that runs entirely on-premise. It possesses zero external cloud dependencies for core execution, survives plant power outages cleanly, and provides sub-millisecond response times across the shop floor.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-container">
+    <span>VTR Feeder Solutions &bull; Flux Strategic MES Plan</span>
+    <span>Confidential & Proprietary &bull; Internal Operations</span>
+    <span>Page 1 of 4</span>
+  </div>
+</div>
+
+<!-- ========================================== PAGE 2 ========================================== -->
+<div class="page">
+  <div>
+    <div class="header-container">
+      <div class="title-group">
+        <h1>Part II &bull; The Quoting & Labor Tracking Crisis</h1>
+        <div class="subtitle">Diagnosing Tribal Memory Quoting and Designing Frictionless Floor Capture</div>
+      </div>
+      <div class="meta-box">
+        Focus: <strong>Labor Accuracy & Margin Defense</strong><br>
+        Challenge: <strong>Antiquated Estimates vs. Actuals</strong><br>
+        Document: <strong>VTR-ARCH-2026-01</strong>
+      </div>
+    </div>
+
+    <div class="callout-box warning">
+      <div class="callout-title">
+        <span class="tag-badge tag-amber">THE CORE PAIN POINT</span>
+        The Quoter's Dilemma: Antiquated Data & Uncaptured Reality
+      </div>
+      <div class="callout-content">
+        At VTR, quoting custom automation has historically relied on the founder's encyclopedic memory and antiquated historical quote sheets. However, as builds become larger, faster, and more complex (vision systems, multi-track bowls, tight-tolerance escapements), relying on past recollection creates dangerous margin erosion. Floor labor is logged retroactively via Friday timesheet guesswork, meaning actual build labor is divorced from what was quoted.
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>1. Anatomy of the Quoting & Tracking Failure Mode</span>
+      <span class="section-badge">Root Cause Analysis</span>
+    </div>
+
+    <div class="three-column">
+      <div class="column">
+        <div class="column-header">
+          <span>The "Flat Hour" Fallacy</span>
+          <span class="tag-badge tag-red">Quoting</span>
+        </div>
+        <p>Quoting "40 hours" for tooling or assembly conceals part geometry nuances, slippery/oily parts, tight track clearances, and customer-mandated cycle rates that drive true effort.</p>
+      </div>
+
+      <div class="column">
+        <div class="column-header">
+          <span>Retroactive Timesheet Fiction</span>
+          <span class="tag-badge tag-amber">Shop Floor</span>
+        </div>
+        <p>Workers fill timesheets hours or days after tasks are finished. Memory fades, so hours get rounded or dumped into generic buckets like "General Assembly" or "Debugging."</p>
+      </div>
+
+      <div class="column">
+        <div class="column-header">
+          <span>The Noise Dilution Trap</span>
+          <span class="tag-badge tag-navy">Accounting</span>
+        </div>
+        <p>Hours lost to drawing errors, supplier scrap, or customer scope changes are commingled with standard nominal build hours, artificially inflating nominal build benchmarks.</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>2. The 3-Pronged Flux Redesign: Capture, Categorize, Calibrate</span>
+      <span class="section-badge">Solution Blueprint</span>
+    </div>
+
+    <div class="two-column">
+      <div class="column">
+        <div class="column-header">
+          <span>A. Ambient, Zero-Typing Shop Floor Capture</span>
+          <span class="tag-badge tag-blue">Floor Execution</span>
+        </div>
+        <ul class="question-list">
+          <li><strong>NFC / Barcode Action Badges:</strong> Every assembly tote, machine bay, and drawing traveler carries an NFC/QR tag. An operator taps their badge: <em>"Machining Bowl Mounting Base &bull; Machine 1042"</em>. Tapping again closes or switches the task.</li>
+          <li><strong>Workstation Micro-Kiosks:</strong> High-contrast touchscreens stationed at Laser, CNC, TIG welding, and Assembly bays allow 1-touch task swapping. No typing, no passwords, no spreadsheet friction.</li>
+          <li><strong>Engineering Telemetry:</strong> Integrates with SolidWorks PDM / CAD file dwell time to auto-propose daily engineering hours, eliminating unlogged design revisions.</li>
+        </ul>
+      </div>
+
+      <div class="column">
+        <div class="column-header">
+          <span>B. Segregating the "Why" (4 Labor Buckets)</span>
+          <span class="tag-badge tag-green">Clean Data</span>
+        </div>
+        <p>Flux isolates time entries into four unambiguous classifications to ensure quoting baselines remain pure:</p>
+        <ul class="question-list">
+          <li><strong>1. Nominal Production:</strong> Pure build time adhering to approved drawings.</li>
+          <li><strong>2. Internal Rework:</strong> Time fixing internal design or machining mistakes (linked to SOP 1-003 travelers).</li>
+          <li><strong>3. Vendor Non-Conformance:</strong> Time modifying or fixing out-of-spec vendor parts (linked to NCRs).</li>
+          <li><strong>4. Customer Scope Creep:</strong> Unquoted modifications requested mid-build (triggers formal ECO billing).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>3. Comparative Operational Model: Status Quo vs. Flux Engine</span>
+      <span class="section-badge">Workflow Shift</span>
+    </div>
+
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th style="width: 20%;">Operational Aspect</th>
+          <th style="width: 40%;">Status Quo (Tribal Memory)</th>
+          <th style="width: 40%;">Flux MES Closed-Loop Engine</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Labor Estimation</strong></td>
+          <td>Founder's intuition based on 10-year-old quotes and ideal memory.</td>
+          <td><strong>Parametric Templates:</strong> Historical median hours segmented by part difficulty, bowl diameter, and mechanism type.</td>
+        </tr>
+        <tr>
+          <td><strong>Time Capture</strong></td>
+          <td>Manual spreadsheet or end-of-week paper timesheet.</td>
+          <td><strong>Micro-Punches:</strong> Barcode/NFC scans on physical travelers and touchscreens at each physical cell.</td>
+        </tr>
+        <tr>
+          <td><strong>Mid-Build Visibility</strong></td>
+          <td>Unknown until labor budget is already exceeded or accounting closes.</td>
+          <td><strong>Live Burn Velocity:</strong> Real-time variance tracking with "Estimated Time to Complete" (ETC) shop-floor polling.</td>
+        </tr>
+        <tr>
+          <td><strong>Post-Build Feedback</strong></td>
+          <td>None. The quote PDF is archived and never reconciled.</td>
+          <td><strong>Quote-vs-Actual Autopsy:</strong> Automated 1-page debrief updating the quoting parametric model for future bids.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer-container">
+    <span>VTR Feeder Solutions &bull; Flux Strategic MES Plan</span>
+    <span>Confidential & Proprietary &bull; Internal Operations</span>
+    <span>Page 2 of 4</span>
+  </div>
+</div>
+
+<!-- ========================================== PAGE 3 ========================================== -->
+<div class="page">
+  <div>
+    <div class="header-container">
+      <div class="title-group">
+        <h1>Part III &bull; The Closed-Loop Quoting & Execution Lifecycle</h1>
+        <div class="subtitle">Turning Every Completed Project into a Calibrated Benchmark for Future Quotes</div>
+      </div>
+      <div class="meta-box">
+        Workflow: <strong>Closed-Loop Feedback</strong><br>
+        Outcome: <strong>Defensible Profit Margins</strong><br>
+        Document: <strong>VTR-ARCH-2026-01</strong>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>1. End-to-End Operational Lifecycle</span>
+      <span class="section-badge">Closed-Loop Flow</span>
+    </div>
+
+    <div class="diagram-container">
+      <svg width="710" height="150" viewBox="0 0 710 150" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="stepGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="1%" stop-color="#f8fafc"/>
+          </linearGradient>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0284c7"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1 -->
+        <rect x="10" y="20" width="125" height="75" rx="5" fill="url(#stepGrad)" stroke="#0284c7" stroke-width="1.5"/>
+        <circle cx="25" cy="35" r="9" fill="#0284c7"/>
+        <text x="25" y="38.5" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+        <text x="75" y="37" font-size="8" font-weight="700" fill="#0f172a">Parametric Quote</text>
+        <text x="18" y="55" font-size="6.8" fill="#475569">Builds quote with</text>
+        <text x="18" y="65" font-size="6.8" fill="#475569">subsystem Lego bricks</text>
+        <text x="18" y="75" font-size="6.8" fill="#475569">&amp; complexity toggles.</text>
+        <text x="18" y="87" font-size="6.5" font-weight="700" fill="#0284c7">&rarr; Sets Baseline Target</text>
+
+        <!-- Arrow 1-2 -->
+        <path d="M 135 55 L 149 55" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow2)"/>
+
+        <!-- Step 2 -->
+        <rect x="150" y="20" width="125" height="75" rx="5" fill="url(#stepGrad)" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="165" cy="35" r="9" fill="#0f172a"/>
+        <text x="165" y="38.5" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+        <text x="215" y="37" font-size="8" font-weight="700" fill="#0f172a">Project Kickoff</text>
+        <text x="158" y="55" font-size="6.8" fill="#475569">Quote hours cascade</text>
+        <text x="158" y="65" font-size="6.8" fill="#475569">to Department Hubs</text>
+        <text x="158" y="75" font-size="6.8" fill="#475569">as task budgets.</text>
+        <text x="158" y="87" font-size="6.5" font-weight="700" fill="#0f172a">&rarr; Clear Targets for Leads</text>
+
+        <!-- Arrow 2-3 -->
+        <path d="M 275 55 L 289 55" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow2)"/>
+
+        <!-- Step 3 -->
+        <rect x="290" y="20" width="125" height="75" rx="5" fill="url(#stepGrad)" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="305" cy="35" r="9" fill="#0f172a"/>
+        <text x="305" y="38.5" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+        <text x="355" y="37" font-size="8" font-weight="700" fill="#0f172a">Shop Floor Capture</text>
+        <text x="298" y="55" font-size="6.8" fill="#475569">NFC &amp; barcode scans</text>
+        <text x="298" y="65" font-size="6.8" fill="#475569">log time seamlessly</text>
+        <text x="298" y="75" font-size="6.8" fill="#475569">to tasks &amp; assemblies.</text>
+        <text x="298" y="87" font-size="6.5" font-weight="700" fill="#16a34a">&rarr; Real Nominal Hours</text>
+
+        <!-- Arrow 3-4 -->
+        <path d="M 415 55 L 429 55" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow2)"/>
+
+        <!-- Step 4 -->
+        <rect x="430" y="20" width="125" height="75" rx="5" fill="url(#stepGrad)" stroke="#d97706" stroke-width="1.5"/>
+        <circle cx="445" cy="35" r="9" fill="#d97706"/>
+        <text x="445" y="38.5" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">4</text>
+        <text x="495" y="37" font-size="8" font-weight="700" fill="#0f172a">Burn &amp; ETC Forecast</text>
+        <text x="438" y="55" font-size="6.8" fill="#475569">Real-time burn tracking</text>
+        <text x="438" y="65" font-size="6.8" fill="#475569">+ floor ETC prompts</text>
+        <text x="438" y="75" font-size="6.8" fill="#475569">flag overruns early.</text>
+        <text x="438" y="87" font-size="6.5" font-weight="700" fill="#d97706">&rarr; Early Warning System</text>
+
+        <!-- Arrow 4-5 -->
+        <path d="M 555 55 L 569 55" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow2)"/>
+
+        <!-- Step 5 -->
+        <rect x="570" y="20" width="130" height="75" rx="5" fill="url(#stepGrad)" stroke="#16a34a" stroke-width="1.5"/>
+        <circle cx="585" cy="35" r="9" fill="#16a34a"/>
+        <text x="585" y="38.5" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">5</text>
+        <text x="637" y="37" font-size="8" font-weight="700" fill="#0f172a">Variance Autopsy</text>
+        <text x="578" y="55" font-size="6.8" fill="#475569">FAT gate triggers</text>
+        <text x="578" y="65" font-size="6.8" fill="#475569">Quote vs. Actual audit</text>
+        <text x="578" y="75" font-size="6.8" fill="#475569">and root-cause review.</text>
+        <text x="578" y="87" font-size="6.5" font-weight="700" fill="#16a34a">&rarr; Model Self-Heals</text>
+
+        <!-- Feedback Loop Back -->
+        <path d="M 635 95 L 635 125 L 75 125 L 75 97" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow2)"/>
+        <text x="355" y="120" font-size="7" font-weight="700" fill="#0284c7" text-anchor="middle">RECURSIVE FEEDBACK: Updated Historical Actuals Recalibrate Future Quoting Archetypes</text>
+      </svg>
+    </div>
+
+    <div class="section-title">
+      <span>2. Simulated Project Variance Autopsy (Post-FAT Debrief)</span>
+      <span class="section-badge">Quote vs. Actual Report</span>
+    </div>
+
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>Department / Subsystem</th>
+          <th class="num-cell">Quoted (Hrs)</th>
+          <th class="num-cell">Nominal Actual</th>
+          <th class="num-cell">Rework / Scrap</th>
+          <th class="num-cell">Total Actual</th>
+          <th class="num-cell">Variance</th>
+          <th>Root Cause & Quoting Takeaway</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Mechanical Engineering</strong></td>
+          <td class="num-cell">45.0</td>
+          <td class="num-cell">42.5</td>
+          <td class="num-cell">8.0</td>
+          <td class="num-cell">50.5</td>
+          <td class="num-cell" style="color:#d97706;">+5.5 (+12%)</td>
+          <td>Customer CAD model revisions required bracket remounting.</td>
+        </tr>
+        <tr>
+          <td><strong>Laser & Sheet Metal</strong></td>
+          <td class="num-cell">25.0</td>
+          <td class="num-cell">22.0</td>
+          <td class="num-cell">2.0</td>
+          <td class="num-cell">24.0</td>
+          <td class="num-cell" style="color:#16a34a;">-1.0 (-4%)</td>
+          <td>Standard enclosure panels executed under budget.</td>
+        </tr>
+        <tr>
+          <td><strong>CNC Machine Shop</strong></td>
+          <td class="num-cell">60.0</td>
+          <td class="num-cell">64.0</td>
+          <td class="num-cell">14.0</td>
+          <td class="num-cell">78.0</td>
+          <td class="num-cell" style="color:#dc2626;">+18.0 (+30%)</td>
+          <td>Outsourced heat-treat warped escapement tracks; required re-machining.</td>
+        </tr>
+        <tr>
+          <td><strong>Feeder Bowl Tooling</strong></td>
+          <td class="num-cell">50.0</td>
+          <td class="num-cell">78.0</td>
+          <td class="num-cell">4.0</td>
+          <td class="num-cell">82.0</td>
+          <td class="num-cell" style="color:#dc2626;">+32.0 (+64%)</td>
+          <td><strong>Quoting oversight:</strong> Oily stamped parts tumbled; bowl required 3 re-tools.</td>
+        </tr>
+        <tr>
+          <td><strong>Electrical & Controls</strong></td>
+          <td class="num-cell">40.0</td>
+          <td class="num-cell">36.0</td>
+          <td class="num-cell">0.0</td>
+          <td class="num-cell">36.0</td>
+          <td class="num-cell" style="color:#16a34a;">-4.0 (-10%)</td>
+          <td>Standardized PLC template saved time on checkout.</td>
+        </tr>
+        <tr>
+          <td><strong>Final Assembly & Tuning</strong></td>
+          <td class="num-cell">35.0</td>
+          <td class="num-cell">42.0</td>
+          <td class="num-cell">6.0</td>
+          <td class="num-cell">48.0</td>
+          <td class="num-cell" style="color:#dc2626;">+13.0 (+37%)</td>
+          <td>Track alignment debug took longer due to part burrs.</td>
+        </tr>
+        <tr style="background:#f1f5f9; font-weight:700;">
+          <td>TOTAL PROJECT LABOR</td>
+          <td class="num-cell">255.0</td>
+          <td class="num-cell">284.5</td>
+          <td class="num-cell">34.0</td>
+          <td class="num-cell">318.5</td>
+          <td class="num-cell" style="color:#dc2626;">+63.5 (+25%)</td>
+          <td><strong>Action:</strong> Update Bowl Tooling baseline for oily stampings to 75h.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout-box success">
+      <div class="callout-title">
+        <span class="tag-badge tag-green">SELF-HEALING QUOTING</span>
+        How Flux Automates Continuous Improvement
+      </div>
+      <div class="callout-content">
+        Notice that in the project autopsy above, the 63.5-hour overrun was not a mystery—it was concentrated in <strong>Bowl Tooling (+32h)</strong> and <strong>Machining (+18h)</strong>. Flux permanently records that oily stamped parts and outsourced heat treat carry a specific risk premium. The next time the founder bids a project with similar part specifications, Flux warns the quoter and suggests a realistic baseline, permanently safeguarding company margins.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-container">
+    <span>VTR Feeder Solutions &bull; Flux Strategic MES Plan</span>
+    <span>Confidential & Proprietary &bull; Internal Operations</span>
+    <span>Page 3 of 4</span>
+  </div>
+</div>
+
+<!-- ========================================== PAGE 4 ========================================== -->
+<div class="page">
+  <div>
+    <div class="header-container">
+      <div class="title-group">
+        <h1>Part IV &bull; Departmental Blueprint & Implementation Roadmap</h1>
+        <div class="subtitle">Operational Impact Across Every Department and the 3-Stage Rollout Plan</div>
+      </div>
+      <div class="meta-box">
+        Strategy: <strong>Phased Rollout</strong><br>
+        Target: <strong>100% Floor & Quoting Adoption</strong><br>
+        Document: <strong>VTR-ARCH-2026-01</strong>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>1. Cross-Departmental Blueprint: What Changes on the Ground</span>
+      <span class="section-badge">Department Rollout</span>
+    </div>
+
+    <div class="two-column">
+      <div class="column">
+        <div class="column-header">
+          <span>Mechanical Design & PM</span>
+          <span class="tag-badge tag-blue">Design & PM</span>
+        </div>
+        <ul class="question-list">
+          <li><strong>BOM Import:</strong> PDM assembly exports automatically generate Flux master and sub-assembly trees.</li>
+          <li><strong>Task Budgets:</strong> Engineers see quoted hours on their design cards; scope changes prompt instant ECO flags.</li>
+        </ul>
+
+        <div class="column-header" style="margin-top: 6px;">
+          <span>Machine Shop & Laser</span>
+          <span class="tag-badge tag-navy">Fabrication</span>
+        </div>
+        <ul class="question-list">
+          <li><strong>Traveler Punch-In:</strong> Machinists scan drawing barcodes at spindle stations to start/stop machine run times.</li>
+          <li><strong>Outsource Tracking:</strong> Heat-treat and anodizing transit times are tracked to isolate vendor lead delays.</li>
+        </ul>
+      </div>
+
+      <div class="column">
+        <div class="column-header">
+          <span>Assembly & Tooling</span>
+          <span class="tag-badge tag-amber">Build Floor</span>
+        </div>
+        <ul class="question-list">
+          <li><strong>Tote Fulfillment:</strong> Assemblers confirm tote parts directly on touchscreens without paper traveler sheets.</li>
+          <li><strong>Frictionless Snags:</strong> If a part clashes, hotkey 'C' logs the issue in 15 seconds, pinging the design engineer instantly.</li>
+        </ul>
+
+        <div class="column-header" style="margin-top: 6px;">
+          <span>Electrical Controls & FAT Quality</span>
+          <span class="tag-badge tag-green">Quality & Checkout</span>
+        </div>
+        <ul class="question-list">
+          <li><strong>Schematic Redlines:</strong> Controls sign-offs and master schematic redlines tracked digitally per SOP 1-003.</li>
+          <li><strong>FAT Digital Gate:</strong> Automated blocker stops machine shipment until all rework, open NCRs, and time entries reconcile.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>2. Three-Stage Implementation Roadmap</span>
+      <span class="section-badge">Rollout Plan</span>
+    </div>
+
+    <div class="three-column">
+      <div class="column">
+        <div class="column-header">
+          <span>Phase 1: Ambient Floor Capture</span>
+          <span class="tag-badge tag-blue">Weeks 1 &ndash; 4</span>
+        </div>
+        <p><strong>Goal:</strong> Zero-friction data collection.</p>
+        <ul class="question-list">
+          <li>Deploy tablet micro-kiosks at Assembly, Tooling, and Machining cells.</li>
+          <li>Print QR travelers for all active project machines.</li>
+          <li>Retire end-of-week paper timesheets in favor of 1-tap floor punches.</li>
+        </ul>
+      </div>
+
+      <div class="column">
+        <div class="column-header">
+          <span>Phase 2: Parametric Quoting Hub</span>
+          <span class="tag-badge tag-navy">Weeks 5 &ndash; 8</span>
+        </div>
+        <p><strong>Goal:</strong> Modernize quotation interface.</p>
+        <ul class="question-list">
+          <li>Build the Quoting Module inside Flux with reusable subsystem templates.</li>
+          <li>Calibrate the founder's initial bids against the last 12 months of completed builds.</li>
+          <li>Implement mid-build burn-down velocity and shift ETC prompts.</li>
+        </ul>
+      </div>
+
+      <div class="column">
+        <div class="column-header">
+          <span>Phase 3: Autopsy & Intelligence</span>
+          <span class="tag-badge tag-green">Weeks 9 &ndash; 12</span>
+        </div>
+        <p><strong>Goal:</strong> Fully automated feedback loop.</p>
+        <ul class="question-list">
+          <li>Automate FAT Quote-vs-Actual Variance Autopsy scorecard generation.</li>
+          <li>Enable AI/ML similarity matching on proposals (suggesting hours based on past parts).</li>
+          <li>Implement role-gated executive profitability reporting per machine class.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>3. Executive ROI & Strategic Impact Summary</span>
+      <span class="section-badge">Business Outcomes</span>
+    </div>
+
+    <div class="callout-box success">
+      <div class="callout-title">
+        <span class="tag-badge tag-green">THE FINAL DELIVERABLE</span>
+        Transforming VTR into an Unbeatable, Highly Profitable Automation Leader
+      </div>
+      <div class="callout-content">
+        By executing this plan, VTR achieves three profound competitive advantages:
+        <ol style="margin-top: 4px; margin-bottom: 2px;">
+          <li><strong>Protected Margins:</strong> High-risk subsystems (difficult parts, high cycle rates) are quoted with real historical labor baselines, ending the pattern of unbudgeted 50-hour overruns.</li>
+          <li><strong>Founder Scalability:</strong> The founder is no longer the sole single-point-of-failure for quoting. Senior engineers and PMs can draft quotes using Flux's calibrated templates, with the founder simply reviewing and signing off.</li>
+          <li><strong>Cultural Pride & Transparency:</strong> Technicians and machinists see their craftsmanship recognized with clean, accurate targets rather than impossible legacy budgets, fostering accountability and excellence across the shop floor.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-container">
+    <span>VTR Feeder Solutions &bull; Flux Strategic MES Plan</span>
+    <span>Confidential & Proprietary &bull; Internal Operations</span>
+    <span>Page 4 of 4</span>
+  </div>
+</div>
+
+</body>
+</html>

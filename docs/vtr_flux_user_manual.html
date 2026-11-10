@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>vtrFlux - Plain-English User Manual & Field Guide</title>
+<style>
+  @page {
+    size: letter;
+    margin: 11mm 14mm 11mm 14mm;
+  }
+  
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    line-height: 1.38;
+    font-size: 8.5pt;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    page-break-after: always;
+    height: 100%;
+    min-height: 252mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 2mm;
+  }
+
+  .page:last-child {
+    page-break-after: avoid;
+  }
+
+  /* Header */
+  .header-container {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 5px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .title-group h1 {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .title-group .subtitle {
+    font-size: 8.8pt;
+    font-weight: 600;
+    color: #0284c7;
+    margin: 0;
+  }
+
+  .meta-box {
+    text-align: right;
+    font-size: 7.4pt;
+    color: #64748b;
+    line-height: 1.25;
+  }
+
+  .meta-box strong {
+    color: #1e293b;
+  }
+
+  /* Section Titles */
+  .section-title {
+    font-size: 9.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 2px;
+    margin-top: 7px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-badge {
+    font-size: 6.8pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background-color: #e0f2fe;
+    color: #0369a1;
+    text-transform: uppercase;
+  }
+
+  /* Callout Boxes */
+  .callout-box {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0284c7;
+    border-radius: 4px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+  }
+
+  .callout-box.warning {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #d97706;
+  }
+
+  .callout-box.navy {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    border-left-color: #0f172a;
+  }
+
+  .callout-box.success {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    border-left-color: #16a34a;
+  }
+
+  .callout-title {
+    font-size: 8.3pt;
+    font-weight: 700;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .callout-box.warning .callout-title { color: #92400e; }
+  .callout-box.navy .callout-title { color: #0f172a; }
+  .callout-box.success .callout-title { color: #166534; }
+
+  .callout-content {
+    font-size: 8.1pt;
+    color: #334155;
+    line-height: 1.36;
+  }
+
+  /* Linear Items */
+  .linear-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 3.5px solid #0284c7;
+    border-radius: 4px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+  }
+
+  .linear-card.amber { border-left-color: #d97706; }
+  .linear-card.green { border-left-color: #16a34a; }
+  .linear-card.navy { border-left-color: #0f172a; }
+  .linear-card.red { border-left-color: #dc2626; }
+
+  .linear-card-header {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+
+  .linear-card-body {
+    font-size: 8pt;
+    color: #334155;
+    line-height: 1.35;
+  }
+
+  /* Linear Step Flow */
+  .linear-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 7px;
+    padding: 6px 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #0284c7;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 8pt;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-text {
+    flex: 1;
+  }
+
+  .step-text strong {
+    font-size: 8.5pt;
+    color: #0f172a;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .step-text p {
+    margin: 0;
+    font-size: 8pt;
+    color: #334155;
+    line-height: 1.33;
+  }
+
+  /* Badges */
+  .tag-badge {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 6.8pt;
+    font-weight: 800;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .tag-amber { background: #d97706; color: #ffffff; }
+  .tag-navy { background: #0f172a; color: #ffffff; }
+  .tag-blue { background: #0284c7; color: #ffffff; }
+  .tag-green { background: #16a34a; color: #ffffff; }
+  .tag-red { background: #dc2626; color: #ffffff; }
+
+  /* Diagram Container */
+  .diagram-container {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 5px;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Key Cap */
+  .keycap {
+    display: inline-block;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 7.2pt;
+    font-weight: 700;
+    color: #0f172a;
+    background: #e2e8f0;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    box-shadow: 0 1px 0 #94a3b8;
+  }
+
+  /* Footer */
+  .footer-container {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.8pt;
+    color: #64748b;
+  }
+
+  p { margin: 0 0 5px 0; }
+  ul { margin: 0 0 5px 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  strong { color: #0f172a; }
+</style>
+</head>
+<body>
+
+<!-- ========================================== PAGE 1 ========================================== -->
+<div class="page">
+  <div>
+    <div class="header-container">
+      <div class="title-group">
+        <h1>vtrFlux &bull; User Manual & Field Guide</h1>
+        <div class="subtitle">A Linear Operational Guide to Logging Time, Resolving Snags, and Building Quality Machines</div>
+      </div>
+      <div class="meta-box">
+        <strong>VTR Feeder Solutions Inc.</strong><br>
+        Document: <strong>VTR-DOC-FLUX-MANUAL-01</strong><br>
+        Audience: <strong>All VTR Team Members</strong> | Rev: <strong>1.3</strong>
+      </div>
+    </div>
+
+    <div class="callout-box navy">
+      <div class="callout-title">
+        <span class="tag-badge tag-navy">WELCOME TO FLUX</span>
+        Why Did We Build This Application?
+      </div>
+      <div class="callout-content">
+        Building custom automation and feeder systems is demanding craftsmanship. Parts change, drawings get updated, and custom tooling requires high skill. For years, we relied on paper traveler sheets, whiteboards, disconnected spreadsheets, and word-of-mouth. Too often, things slipped through the cracks: hours spent fixing parts vanished from job budgets, quotes were estimated using old memory, and drawing redlines got lost. <strong>vtrFlux</strong> is our internal software tool built to put all of us on the exact same page in real time.
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>1. The Beating Heart: The Sales Order & The Machine</span>
+      <span class="section-badge">Foundations</span>
+    </div>
+
+    <p>Everything inside Flux starts with one thing: the <strong>Sales Order (SO)</strong>. When a customer signs a contract for a machine or feeder bowl, that Sales Order enters Flux. Under that order, we create the <strong>Machine Build</strong> (with its internal project number and serial). Every single minute logged, every part machined, and every snag reported ties directly back to that specific machine.</p>
+
+    <div class="diagram-container">
+      <svg width="710" height="105" viewBox="0 0 710 105" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="boxGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="1%" stop-color="#f8fafc"/>
+          </linearGradient>
+          <marker id="arr1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0284c7"/>
+          </marker>
+        </defs>
+
+        <!-- Node 1: Sales Order -->
+        <rect x="10" y="15" width="130" height="70" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="75" y="34" font-size="8.5" font-weight="800" fill="#ffffff" text-anchor="middle">SALES ORDER (SO)</text>
+        <text x="75" y="47" font-size="7" fill="#7dd3fc" text-anchor="middle">Customer Contract &amp; PO</text>
+        <text x="75" y="60" font-size="6.8" fill="#cbd5e1" text-anchor="middle">&bull; Customer Scope</text>
+        <text x="75" y="72" font-size="6.5" font-weight="700" fill="#38bdf8" text-anchor="middle">THE ANCHOR</text>
+
+        <path d="M 140 50 L 158 50" stroke="#0284c7" stroke-width="2" marker-end="url(#arr1)"/>
+
+        <!-- Node 2: Machine -->
+        <rect x="160" y="15" width="125" height="70" rx="5" fill="url(#boxGrad)" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="222" y="34" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">Machine / Serial</text>
+        <text x="222" y="47" font-size="6.8" fill="#64748b" text-anchor="middle">e.g. M-1042 / Bowl Cell</text>
+        <text x="222" y="60" font-size="6.8" fill="#334155" text-anchor="middle">&bull; Assigned Shop Lead</text>
+        <text x="222" y="72" font-size="6.5" font-weight="700" fill="#0284c7" text-anchor="middle">PHYSICAL BUILD</text>
+
+        <path d="M 285 50 L 303 50" stroke="#0284c7" stroke-width="2" marker-end="url(#arr1)"/>
+
+        <!-- Node 3: Tasks & Time -->
+        <rect x="305" y="15" width="130" height="70" rx="5" fill="url(#boxGrad)" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="370" y="34" font-size="8" font-weight="700" fill="#166534" text-anchor="middle">Department Tasks</text>
+        <text x="370" y="47" font-size="6.8" fill="#64748b" text-anchor="middle">CNC, Tooling, Assembly</text>
+        <text x="370" y="60" font-size="6.8" fill="#334155" text-anchor="middle">&bull; Quoted vs Actual Hours</text>
+        <text x="370" y="72" font-size="6.5" font-weight="700" fill="#16a34a" text-anchor="middle">YOUR DAILY LOG</text>
+
+        <path d="M 435 50 L 453 50" stroke="#0284c7" stroke-width="2" marker-end="url(#arr1)"/>
+
+        <!-- Node 4: Quality & Snags -->
+        <rect x="455" y="15" width="125" height="70" rx="5" fill="url(#boxGrad)" stroke="#d97706" stroke-width="1.5"/>
+        <text x="517" y="34" font-size="8" font-weight="700" fill="#92400e" text-anchor="middle">Snags &amp; Rework</text>
+        <text x="517" y="47" font-size="6.8" fill="#64748b" text-anchor="middle">Issues, NCRs, SOP 1-003</text>
+        <text x="517" y="60" font-size="6.8" fill="#334155" text-anchor="middle">&bull; Fast 'C' Hotkey Log</text>
+        <text x="517" y="72" font-size="6.5" font-weight="700" fill="#d97706" text-anchor="middle">ROADBLOCKS SOLVED</text>
+
+        <path d="M 580 50 L 598 50" stroke="#0284c7" stroke-width="2" marker-end="url(#arr1)"/>
+
+        <!-- Node 5: FAT Gate -->
+        <rect x="600" y="15" width="100" height="70" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="650" y="34" font-size="8" font-weight="800" fill="#166534" text-anchor="middle">FAT READY</text>
+        <text x="650" y="47" font-size="6.8" fill="#475569" text-anchor="middle">Factory Testing</text>
+        <text x="650" y="60" font-size="6.8" fill="#166534" text-anchor="middle">&bull; Zero Open Bugs</text>
+        <text x="650" y="72" font-size="6.5" font-weight="700" fill="#16a34a" text-anchor="middle">READY TO SHIP</text>
+      </svg>
+    </div>
+
+    <div class="section-title">
+      <span>2. The Active Operational Foundation</span>
+      <span class="section-badge">Active Tools</span>
+    </div>
+
+    <div class="linear-card">
+      <div class="linear-card-header">
+        <span>Weekly Timesheet Grid (<span class="keycap">/timesheet</span>)</span>
+        <span class="tag-badge tag-green">Live Now</span>
+      </div>
+      <div class="linear-card-body">
+        A fast spreadsheet grid where you record your daily hours against specific machines and tasks. It saves automatically as you type, ensuring payroll and project records are always current.
+      </div>
+    </div>
+
+    <div class="linear-card">
+      <div class="linear-card-header">
+        <span>Task Manager & Quoted Hours</span>
+        <span class="tag-badge tag-blue">Task Visibility</span>
+      </div>
+      <div class="linear-card-body">
+        Displays the budgeted quoted hours for your assigned milestones. Gives you immediate visibility into target hours across Mechanical Assembly, CNC Machining, Electrical Wiring, and Tooling.
+      </div>
+    </div>
+
+    <div class="linear-card amber">
+      <div class="linear-card-header">
+        <span>Fast Issue Reporter (Press <span class="keycap">C</span> Anywhere)</span>
+        <span class="tag-badge tag-amber">15-Sec Action</span>
+      </div>
+      <div class="linear-card-body">
+        A global hotkey that pops open an instant defect log from any screen. Lets you report part interferences, incorrect tapped holes, or missing hardware with optional photo uploads in seconds.
+      </div>
+    </div>
+
+    <div class="linear-card navy">
+      <div class="linear-card-header">
+        <span>SOP 1-003 Rework & NCR Hubs (<span class="keycap">/rework</span> &bull; <span class="keycap">/ncrs</span>)</span>
+        <span class="tag-badge tag-navy">Quality Travelers</span>
+      </div>
+      <div class="linear-card-body">
+        Replaces paper markups with tracked digital travelers for modified parts, outside heat-treat/coating transit, and formal vendor non-conformances with management sign-offs.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-container">
+    <span>vtrFlux User Manual &bull; VTR Feeder Solutions Inc.</span>
+    <span>Internal Shop Floor Distribution</span>
+    <span>Page 1 of 3</span>
+  </div>
+</div>
+
+<!-- ========================================== PAGE 2 ========================================== -->
+<div class="page">
+  <div>
+    <div class="header-container">
+      <div class="title-group">
+        <h1>Part II &bull; The Daily Driver: Logging Time & Tasks</h1>
+        <div class="subtitle">A Linear Walkthrough of the Weekly Timesheet Grid and Task Entry Classifications</div>
+      </div>
+      <div class="meta-box">
+        Tool: <strong>Timesheets (/timesheet)</strong><br>
+        Frequency: <strong>End of Each Shift</strong><br>
+        Rule: <strong>Log Nominal vs. Rework</strong>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>1. How to Log Your Time (3 Linear Steps)</span>
+      <span class="section-badge">Workflow</span>
+    </div>
+
+    <div class="linear-step">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Open the Timesheet Grid</strong>
+        <p>Log in to Flux on any shop tablet, laptop, or workstation. Click <strong>Timesheet</strong> in the top navigation bar. Your active weekly grid displays automatically.</p>
+      </div>
+    </div>
+
+    <div class="linear-step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Select Your Machine & Department Task</strong>
+        <p>Choose the <strong>Machine Number</strong> you worked on (e.g., <em>1042 - Vibratory Bowl Cell</em>) and the corresponding <strong>Department Task</strong> (e.g., <em>Bowl Tooling</em>, <em>Panel Wiring</em>, <em>Laser Run</em>).</p>
+      </div>
+    </div>
+
+    <div class="linear-step">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>Enter Daily Hours & Submit at Week's End</strong>
+        <p>Type your hours into the day's column (e.g., <em>7.5</em>). Flux calculates row and column totals in real time and auto-saves. On Friday, review your total and click <strong>Submit Timesheet</strong>.</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>2. The 3 Labor Classifications (Why Tagging Matters)</span>
+      <span class="section-badge">Clean Data</span>
+    </div>
+
+    <p>When entering a task line item, Flux asks what kind of labor was performed. Accurately tagging your hours ensures that design clashes or vendor defects never distort your nominal build speed:</p>
+
+    <div class="linear-card green">
+      <div class="linear-card-header">
+        <span>Production (Nominal Build)</span>
+        <span class="tag-badge tag-green">Standard Quote</span>
+      </div>
+      <div class="linear-card-body">
+        <strong>What It Means:</strong> Standard build, machining, wiring, or design time performed directly to approved drawings.<br>
+        <strong>Example:</strong> <em>Assembling bowl mounting base bracket per drawing VT-1042-01.</em>
+      </div>
+    </div>
+
+    <div class="linear-card amber">
+      <div class="linear-card-header">
+        <span>Rework / Defect Fix</span>
+        <span class="tag-badge tag-amber">SOP 1-003</span>
+      </div>
+      <div class="linear-card-body">
+        <strong>What It Means:</strong> Time spent altering a part, slotting holes, or modifying wiring due to drawing clashes or internal mistakes.<br>
+        <strong>Example:</strong> <em>Slotting frame bracket holes 1/8 inch due to interference with linear track.</em>
+      </div>
+    </div>
+
+    <div class="linear-card">
+      <div class="linear-card-header">
+        <span>Indirect / Shop Time</span>
+        <span class="tag-badge tag-blue">General Support</span>
+      </div>
+      <div class="linear-card-body">
+        <strong>What It Means:</strong> General shop maintenance and operational work not tied to a specific machine sales order.<br>
+        <strong>Example:</strong> <em>CNC preventative tooling maintenance, shop cleanup, unloading raw materials truck.</em>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>3. User Support & Continuous Improvement</span>
+      <span class="section-badge">Feedback</span>
+    </div>
+
+    <div class="callout-box success">
+      <div class="callout-title">
+        <span class="tag-badge tag-green">CUSTOM-BUILT FOR VTR</span>
+        Your Input Directly Shapes Every Weekly Update
+      </div>
+      <div class="callout-content">
+        Flux is custom software developed in-house for VTR Feeder Solutions. If a task code is missing from your dropdown, if a screen feels clunky, or if you have an idea to make logging faster, please speak to your shop lead or Justin directly. Changes can be implemented rapidly to support the floor.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-container">
+    <span>vtrFlux User Manual &bull; VTR Feeder Solutions Inc.</span>
+    <span>Internal Shop Floor Distribution</span>
+    <span>Page 2 of 3</span>
+  </div>
+</div>
+
+<!-- ========================================== PAGE 3 ========================================== -->
+<div class="page">
+  <div>
+    <div class="header-container">
+      <div class="title-group">
+        <h1>Part III &bull; Handling Roadblocks: Issues, Rework & NCRs</h1>
+        <div class="subtitle">A Linear Guide to Flagging Snags, Initiating Rework, and the Machine FAT Quality Gate</div>
+      </div>
+      <div class="meta-box">
+        Quality: <strong>SOP 1-003 & NCR Policy</strong><br>
+        Quick Action: <strong>Press 'C' for Fast Issue</strong><br>
+        Gate: <strong>FAT Readiness Sign-Off</strong>
+      </div>
+    </div>
+
+    <div class="callout-box warning">
+      <div class="callout-title">
+        <span class="tag-badge tag-amber">THE GOLDEN SHOP-FLOOR RULE</span>
+        If It Doesn't Fit, Don't Force It — Log It!
+      </div>
+      <div class="callout-content">
+        When a part doesn't fit, modifying it quietly without updating the CAD drawing creates serious downstream problems. If the customer re-orders that part 6 months later, the replacement will arrive with the same error. <strong>Flux permanently solves this:</strong> report the issue in 15 seconds so drawings get updated in SolidWorks PDM and everyone stays in sync.
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>1. Fast Issue Intake: Press 'C' Anywhere</span>
+      <span class="section-badge">15-Second Action</span>
+    </div>
+
+    <div class="linear-step">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Press 'C' on Any Keyboard</strong>
+        <p>No matter which screen you are on in Flux, pressing <span class="keycap">C</span> (or clicking the green <strong>+ ADD ISSUE</strong> button) immediately opens the issue modal.</p>
+      </div>
+    </div>
+
+    <div class="linear-step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Identify the Machine & Department</strong>
+        <p>Select which machine has the issue and which department needs to resolve it (e.g., <em>Mechanical Design</em>, <em>CNC Shop</em>, <em>Laser</em>, <em>Kitting</em>). Snap a quick photo with a tablet or phone if helpful.</p>
+      </div>
+    </div>
+
+    <div class="linear-step">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>Submit for Instant Resolution</strong>
+        <p>Click <strong>Submit</strong>. The responsible lead receives an instant notification, the issue appears on the department board, and resolution progress is tracked in real time.</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>2. The 3 Problem Tiers</span>
+      <span class="section-badge">Quality Hierarchy</span>
+    </div>
+
+    <div class="linear-card">
+      <div class="linear-card-header">
+        <span>Standard Issue (Defect)</span>
+        <span class="tag-badge tag-blue">Quick Floor Snag</span>
+      </div>
+      <div class="linear-card-body">
+        Minor shop-floor questions or adjustments: missing hardware, incorrect tapped hole sizes, or drawing clarifications. Logged via <span class="keycap">C</span> and closed once answered.
+      </div>
+    </div>
+
+    <div class="linear-card amber">
+      <div class="linear-card-header">
+        <span>SOP 1-003 Rework Traveler (<span class="keycap">/rework</span>)</span>
+        <span class="tag-badge tag-amber">Modified Parts</span>
+      </div>
+      <div class="linear-card-body">
+        Used when a manufactured part must be altered, re-cut, or modified. Generates a digital traveler, validates SolidWorks PDM drawing release, and tracks outside processing.
+      </div>
+    </div>
+
+    <div class="linear-card red">
+      <div class="linear-card-header">
+        <span>Formal Non-Conformance (<span class="keycap">/ncrs</span>)</span>
+        <span class="tag-badge tag-red">Major NCR</span>
+      </div>
+      <div class="linear-card-body">
+        For major vendor deficiencies (defective drives, warped outsourced plates) or significant scrap. Tracks supplier RMA, root-cause analysis, and management sign-offs.
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>3. The Machine FAT Readiness Gate</span>
+      <span class="section-badge">Quality Gate</span>
+    </div>
+
+    <div class="callout-box success">
+      <div class="callout-title">
+        <span class="tag-badge tag-green">FAT READINESS CHECK</span>
+        Guaranteed Quality Before Machine Shipment
+      </div>
+      <div class="callout-content">
+        Before any machine moves to Factory Acceptance Testing (FAT) or shipping, Flux verifies the build: <strong>Are there open defects? Unfinished rework travelers? Incomplete electrical redlines?</strong> If open items remain, Flux displays a digital gate blocker. This guarantees that no machine ever leaves the building with unresolved technical debt.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-container">
+    <span>vtrFlux User Manual &bull; VTR Feeder Solutions Inc.</span>
+    <span>Internal Shop Floor Distribution</span>
+    <span>Page 3 of 3</span>
+  </div>
+</div>
+
+</body>
+</html>
