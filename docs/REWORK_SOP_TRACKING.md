@@ -307,24 +307,6 @@ Returns project-level rollups for management dashboards:
 }
 ```
 
-#### `GET /api/machines/{id}/fat-readiness`
-Evaluates whether a machine is clear of open NCRs and incomplete rework orders before authorizing Factory Acceptance Testing (FAT).
-
-**Response `200 OK`**:
-```json
-{
-  "machine_id": "b7c2...",
-  "ready_for_fat": false,
-  "open_defects_count": 3,
-  "open_ncrs_count": 1,
-  "active_reworks_count": 1,
-  "blocking_reasons": [
-    "Machine has 1 active rework item(s) pending completion",
-    "Machine has 1 unresolved NCR(s)"
-  ]
-}
-```
-
 ---
 
 ### Controls & Master Schematics

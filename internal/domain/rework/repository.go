@@ -19,7 +19,6 @@ type Repository interface {
 	AfterHoursDrop(ctx context.Context, id uuid.UUID, location string, isAssemblerSelfMod bool, note string) (models.ReworkItem, error)
 	DeleteReworkItem(ctx context.Context, id uuid.UUID) error
 	GetProjectReworkSummary(ctx context.Context, salesOrderID uuid.UUID) (models.ProjectReworkSummary, error)
-	GetMachineFATReadiness(ctx context.Context, machineID uuid.UUID) (models.MachineFATReadinessResponse, error)
 	GetControlsSchematics(ctx context.Context, salesOrderID, machineID string) ([]models.ControlsSchematicRework, error)
 	CreateControlsSchematic(ctx context.Context, salesOrderID, machineID, schematicNumber string, masterCopyRedlined bool, redlinedUserID *string, redlinesDescription *string) (uuid.UUID, error)
 	UpdateControlsSchematic(ctx context.Context, id string, masterCopyRedlined, schematicsDigitallyUpdated, checklistSignedOff *bool, redlinesDescription *string, authUserID string) error
@@ -579,44 +578,6 @@ func (r *sqlRepository) GetProjectReworkSummary(ctx context.Context, salesOrderI
 		&s.TotalActHours,
 	)
 	return s, err
-}
-
-func (r *sqlRepository) GetMachineFATReadiness(ctx context.Context, machineID uuid.UUID) (models.MachineFATReadinessResponse, error) {
-	var resp models.MachineFATReadinessResponse
-	resp.MachineID = machineID
-	resp.Blockers = []string{}
-
-	_ = r.db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM defects WHERE machine_id = $1 AND status != 'verified'
-	`, machineID).Scan(&resp.OpenIssues)
-
-	_ = r.db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM defects WHERE machine_id = $1 AND is_ncr = TRUE AND (closeout_date IS NULL OR status != 'verified')
-	`, machineID).Scan(&resp.OpenNCRs)
-
-	_ = r.db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM rework_items WHERE machine_id = $1 AND status != 'complete' AND status != 'cancelled'
-	`, machineID).Scan(&resp.ActiveRework)
-
-	_ = r.db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM machine_assemblies WHERE machine_id = $1 AND status NOT IN ('assembled', 'qc_verified')
-	`, machineID).Scan(&resp.UncompletedAssemblies)
-
-	if resp.OpenIssues > 0 {
-		resp.Blockers = append(resp.Blockers, fmt.Sprintf("%d unverified defect(s) pending resolution", resp.OpenIssues))
-	}
-	if resp.OpenNCRs > 0 {
-		resp.Blockers = append(resp.Blockers, fmt.Sprintf("%d active Non-Conformance Report(s) awaiting closeout signature", resp.OpenNCRs))
-	}
-	if resp.ActiveRework > 0 {
-		resp.Blockers = append(resp.Blockers, fmt.Sprintf("%d active rework item(s) currently in progress or post-processing", resp.ActiveRework))
-	}
-	if resp.UncompletedAssemblies > 0 {
-		resp.Blockers = append(resp.Blockers, fmt.Sprintf("%d assembly unit(s) pending completion or QC verification", resp.UncompletedAssemblies))
-	}
-
-	resp.CanProceed = len(resp.Blockers) == 0
-	return resp, nil
 }
 
 func (r *sqlRepository) GetControlsSchematics(ctx context.Context, salesOrderID, machineID string) ([]models.ControlsSchematicRework, error) {

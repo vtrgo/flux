@@ -5,23 +5,6 @@ import { AssemblyShopHubView } from './AssemblyShopHubView';
 import { fetchApi } from '../../lib/api';
 
 vi.mock('../../lib/api');
-vi.mock('../../hooks/useMachineFATReadiness', () => ({
-  useMachineFATReadiness: (machineId?: string) => ({
-    readiness: machineId
-      ? {
-          machine_id: machineId,
-          can_proceed: false,
-          open_issues: 0,
-          open_ncrs: 0,
-          active_rework: 0,
-          uncompleted_assemblies: 1,
-          blockers: ['1 assembly unit(s) pending completion or QC verification'],
-        }
-      : null,
-    loading: false,
-    refetch: vi.fn(),
-  }),
-}));
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
@@ -59,7 +42,7 @@ describe('AssemblyShopHubView Component', () => {
     vi.clearAllMocks();
   });
 
-  it('renders assembly shop table, FAT alert, and updates assembly status', async () => {
+  it('renders assembly shop table and updates assembly status', async () => {
     vi.mocked(fetchApi).mockImplementation(async (url: string) => {
       if (url === 'machines') return mockMachines;
       if (url === 'machines/m-2/assemblies') return mockAssemblies;
@@ -80,9 +63,9 @@ describe('AssemblyShopHubView Component', () => {
     expect(screen.getByText('LEAD:')).toBeInTheDocument();
     expect(screen.getByText('Dave Assembler')).toBeInTheDocument();
 
-    // Check FAT Readiness blocker
-    expect(screen.getByTestId('fat-blocked-banner')).toBeInTheDocument();
-    expect(screen.getByText(/1 assembly unit\(s\) pending completion or QC verification/i)).toBeInTheDocument();
+    // Verify FAT Readiness blocker banner is absent
+    expect(screen.queryByTestId('fat-blocked-banner')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('fat-ready-banner')).not.toBeInTheDocument();
 
     // Check assembly row
     expect(screen.getByText('ASM-01')).toBeInTheDocument();

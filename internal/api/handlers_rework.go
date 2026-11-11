@@ -228,28 +228,6 @@ func handleGetProjectReworkSummary(w http.ResponseWriter, r *http.Request) {
 	GetDefaultServer().handleGetProjectReworkSummary(w, r)
 }
 
-// handleGetMachineFATReadiness inspects blockers prior to FAT or shipping
-func (s *Server) handleGetMachineFATReadiness(w http.ResponseWriter, r *http.Request) {
-	machineIDStr := r.PathValue("id")
-	machineID, err := uuid.Parse(machineIDStr)
-	if err != nil {
-		respondError(w, http.StatusBadRequest, "Machine ID is required", nil)
-		return
-	}
-
-	readiness, err := s.Rework.GetMachineFATReadiness(r.Context(), machineID)
-	if err != nil {
-		respondError(w, http.StatusInternalServerError, "Database error", err)
-		return
-	}
-
-	respondJSON(w, http.StatusOK, readiness)
-}
-
-func handleGetMachineFATReadiness(w http.ResponseWriter, r *http.Request) {
-	GetDefaultServer().handleGetMachineFATReadiness(w, r)
-}
-
 // handleGetControlsSchematicReworks returns master schematic redlines
 func (s *Server) handleGetControlsSchematicReworks(w http.ResponseWriter, r *http.Request) {
 	salesOrderID := r.URL.Query().Get("sales_order_id")

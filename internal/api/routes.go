@@ -99,7 +99,6 @@ func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/rework/items/{id}/after-hours-drop", handleAfterHoursDrop)
 	mux.Handle("DELETE /api/rework/items/{id}", RequireRole("admin", "manager")(http.HandlerFunc(handleDeleteReworkItem)))
 	mux.HandleFunc("GET /api/sales_orders/{id}/rework/summary", handleGetProjectReworkSummary)
-	mux.HandleFunc("GET /api/machines/{id}/fat-readiness", handleGetMachineFATReadiness)
 	mux.HandleFunc("GET /api/rework/controls", handleGetControlsSchematicReworks)
 	mux.HandleFunc("POST /api/rework/controls", handleCreateControlsSchematicRework)
 	mux.HandleFunc("PUT /api/rework/controls/{id}", handleUpdateControlsSchematicRework)

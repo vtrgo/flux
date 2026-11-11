@@ -257,17 +257,6 @@ type ProjectReworkSummary struct {
 	TotalActHours  float64   `json:"total_act_hours"`
 }
 
-// MachineFATReadinessResponse represents quality and rework blockers prior to FAT or shipping
-type MachineFATReadinessResponse struct {
-	MachineID             uuid.UUID `json:"machine_id"`
-	CanProceed            bool      `json:"can_proceed"`
-	OpenIssues            int       `json:"open_issues"`
-	OpenNCRs              int       `json:"open_ncrs"`
-	ActiveRework          int       `json:"active_rework"`
-	UncompletedAssemblies int       `json:"uncompleted_assemblies"`
-	Blockers              []string  `json:"blockers"`
-}
-
 // ControlsSchematicRework tracks redlines and sign-offs for master electrical schematics
 type ControlsSchematicRework struct {
 	ID                         uuid.UUID  `json:"id"`

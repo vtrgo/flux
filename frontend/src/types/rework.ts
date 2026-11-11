@@ -78,16 +78,6 @@ export interface ProjectReworkSummary {
   total_act_hours: number;
 }
 
-export interface MachineFATReadinessResponse {
-  machine_id: string;
-  can_proceed: boolean;
-  open_issues: number;
-  open_ncrs: number;
-  active_rework: number;
-  uncompleted_assemblies?: number;
-  blockers: string[];
-}
-
 export interface ControlsSchematicRework {
   id: string;
   sales_order_id: string;

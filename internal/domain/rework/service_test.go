@@ -13,7 +13,6 @@ type mockReworkRepository struct {
 	item          models.ReworkItem
 	updatedDefect *models.Defect
 	summary       models.ProjectReworkSummary
-	fatReadiness  models.MachineFATReadinessResponse
 	schematics    []models.ControlsSchematicRework
 	schematicID   uuid.UUID
 	resolvedSOID  string
@@ -47,10 +46,6 @@ func (m *mockReworkRepository) DeleteReworkItem(ctx context.Context, id uuid.UUI
 
 func (m *mockReworkRepository) GetProjectReworkSummary(ctx context.Context, salesOrderID uuid.UUID) (models.ProjectReworkSummary, error) {
 	return m.summary, m.err
-}
-
-func (m *mockReworkRepository) GetMachineFATReadiness(ctx context.Context, machineID uuid.UUID) (models.MachineFATReadinessResponse, error) {
-	return m.fatReadiness, m.err
 }
 
 func (m *mockReworkRepository) GetControlsSchematics(ctx context.Context, salesOrderID, machineID string) ([]models.ControlsSchematicRework, error) {
@@ -107,29 +102,3 @@ func TestReworkService_CreateReworkItem_Validation(t *testing.T) {
 	}
 }
 
-func TestReworkService_FATReadiness_Blockers(t *testing.T) {
-	machID := uuid.New()
-	mock := &mockReworkRepository{
-		fatReadiness: models.MachineFATReadinessResponse{
-			MachineID:    machID,
-			CanProceed:   false,
-			OpenIssues:   2,
-			OpenNCRs:     1,
-			ActiveRework: 1,
-			Blockers:     []string{"Blocker 1", "Blocker 2"},
-		},
-	}
-
-	svc := NewService(mock)
-	resp, err := svc.GetMachineFATReadiness(context.Background(), machID)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if resp.CanProceed {
-		t.Errorf("expected CanProceed to be false when blockers exist")
-	}
-	if len(resp.Blockers) != 2 {
-		t.Errorf("expected 2 blockers, got %d", len(resp.Blockers))
-	}
-}

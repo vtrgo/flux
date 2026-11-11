@@ -219,25 +219,6 @@ func TestReworkHandlers(t *testing.T) {
 		}
 	})
 
-	t.Run("FAT_Readiness_Blocked_By_Active_Rework", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/api/machines/%s/fat-readiness", machineID), nil)
-		rr := httptest.NewRecorder()
-		mux.ServeHTTP(rr, req)
-
-		if rr.Code != http.StatusOK {
-			t.Fatalf("expected 200, got %d: %s", rr.Code, rr.Body.String())
-		}
-
-		var readiness models.MachineFATReadinessResponse
-		_ = json.NewDecoder(rr.Body).Decode(&readiness)
-		if readiness.CanProceed {
-			t.Errorf("expected FAT to be blocked when active rework exists")
-		}
-		if readiness.ActiveRework != 1 {
-			t.Errorf("expected 1 active rework, got %d", readiness.ActiveRework)
-		}
-	})
-
 	t.Run("Project_Rework_Summary", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/api/sales_orders/%s/rework/summary", soID), nil)
 		rr := httptest.NewRecorder()

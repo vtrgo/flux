@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { fetchApi } from '../../lib/api';
-import { useMachineFATReadiness } from '../../hooks/useMachineFATReadiness';
 import { Machine, MachineAssembly, AssemblyStatus } from '../../types';
 import styles from './AssemblyShopHubView.module.css';
 
@@ -17,8 +16,6 @@ export function AssemblyShopHubView({ initialMachineId }: AssemblyShopHubViewPro
   const [assemblies, setAssemblies] = useState<MachineAssembly[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [updatingAsmId, setUpdatingAsmId] = useState<string | null>(null);
-
-  const { readiness, loading: readinessLoading, refetch: refetchReadiness } = useMachineFATReadiness(selectedMachineId);
 
   // Load machines
   useEffect(() => {
@@ -85,14 +82,13 @@ export function AssemblyShopHubView({ initialMachineId }: AssemblyShopHubViewPro
       setAssemblies(prev =>
         prev.map(a => (a.id === assemblyId ? { ...a, status: nextStatus } : a))
       );
-      refetchReadiness();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to update assembly status';
       toast.error(msg);
     } finally {
       setUpdatingAsmId(null);
     }
-  }, [refetchReadiness]);
+  }, []);
 
   const selectedMachine = useMemo(
     () => machines.find(m => m.id === selectedMachineId),
@@ -137,28 +133,6 @@ export function AssemblyShopHubView({ initialMachineId }: AssemblyShopHubViewPro
           </div>
         )}
       </div>
-
-      {/* FAT Readiness Banner */}
-      {!readinessLoading && readiness && (
-        readiness.can_proceed ? (
-          <div className={styles.fatBannerReady} data-testid="fat-ready-banner">
-            <span>🛡️</span>
-            <span><strong>FAT READY:</strong> All mechanical assemblies, quality defects, and rework items cleared.</span>
-          </div>
-        ) : (
-          <div className={styles.fatBannerBlocked} data-testid="fat-blocked-banner">
-            <div className={styles.fatBlockedTitle}>
-              <span>⚠️</span>
-              <span>F.A.T. Gating Alert ({readiness.blockers.length} Active Blocker{readiness.blockers.length === 1 ? '' : 's'})</span>
-            </div>
-            <ul className={styles.fatBlockersList}>
-              {readiness.blockers.map((b, idx) => (
-                <li key={idx}>{b}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      )}
 
       {/* Build Summary Metrics */}
       <div className={styles.metricsRow}>

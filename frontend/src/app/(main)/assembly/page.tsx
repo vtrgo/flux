@@ -14,7 +14,7 @@ export default function AssemblyHub() {
         <div>
           <h1 className={styles.title}>Mechanical Assembly Hub</h1>
           <p className={styles.subtitle}>
-            Shop Floor Machine Assemblies, Drawing Packages & FAT Gating
+            Shop Floor Machine Assemblies & Drawing Packages
           </p>
         </div>
       </header>

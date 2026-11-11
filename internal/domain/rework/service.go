@@ -112,7 +112,6 @@ type Service interface {
 	AfterHoursDrop(ctx context.Context, id uuid.UUID, dropLocation string, assemblerSelfMod bool, note string) (models.ReworkItem, error)
 	DeleteReworkItem(ctx context.Context, id uuid.UUID) error
 	GetProjectReworkSummary(ctx context.Context, salesOrderID uuid.UUID) (models.ProjectReworkSummary, error)
-	GetMachineFATReadiness(ctx context.Context, machineID uuid.UUID) (models.MachineFATReadinessResponse, error)
 	GetControlsSchematics(ctx context.Context, salesOrderID, machineID string) ([]models.ControlsSchematicRework, error)
 	CreateControlsSchematic(ctx context.Context, req CreateControlsSchematicRequest) (uuid.UUID, error)
 	UpdateControlsSchematic(ctx context.Context, req UpdateControlsSchematicRequest) error
@@ -419,10 +418,6 @@ func (s *service) DeleteReworkItem(ctx context.Context, id uuid.UUID) error {
 
 func (s *service) GetProjectReworkSummary(ctx context.Context, salesOrderID uuid.UUID) (models.ProjectReworkSummary, error) {
 	return s.repo.GetProjectReworkSummary(ctx, salesOrderID)
-}
-
-func (s *service) GetMachineFATReadiness(ctx context.Context, machineID uuid.UUID) (models.MachineFATReadinessResponse, error) {
-	return s.repo.GetMachineFATReadiness(ctx, machineID)
 }
 
 func (s *service) GetControlsSchematics(ctx context.Context, salesOrderID, machineID string) ([]models.ControlsSchematicRework, error) {
