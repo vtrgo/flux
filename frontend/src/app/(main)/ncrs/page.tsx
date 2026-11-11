@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import Link from "next/link";
 import styles from "./ncrs.module.css";
 import { fetchApi } from "../../../lib/api";
 import { NCR } from "../../../types";
@@ -10,6 +9,7 @@ import { IssueCard } from "../../../components/IssueCard";
 import { NCRModal } from "../../../components/NCRModal";
 import { FilterButtonGroup } from "../../../components/FilterButtonGroup";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
+import { QualityNav } from "../../../components/QualityNav";
 import { useAppHotkeys } from "../../../hooks/useAppHotkeys";
 import { toast } from "sonner";
 
@@ -131,6 +131,7 @@ export default function NCRTrackerPage() {
 
   return (
     <main className={styles.container}>
+      <QualityNav current="ncrs" />
       <header className={`${styles.header} no-print`}>
         <div className={styles.titleArea}>
           <h1 className={styles.title}>Non-Conformance Reports (NCR)</h1>
@@ -139,9 +140,6 @@ export default function NCRTrackerPage() {
           </p>
         </div>
         <div className={styles.headerActions}>
-          <Link href="/quality" className="vtr-btn vtr-btn-secondary">
-            ← Back to Quality Hub
-          </Link>
           <button
             type="button"
             className="vtr-btn vtr-btn-secondary"

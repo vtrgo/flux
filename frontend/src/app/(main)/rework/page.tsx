@@ -7,6 +7,7 @@ import { ReworkItem, ReworkPartType } from "../../../types";
 import { ReworkModal } from "../../../components/ReworkModal";
 import { ControlsSchematicTracker } from "../../../components/ControlsSchematicTracker";
 import { FilterButtonGroup } from "../../../components/FilterButtonGroup";
+import { QualityNav } from "../../../components/QualityNav";
 import { fetchApi } from "../../../lib/api";
 import { toast } from "sonner";
 
@@ -94,6 +95,7 @@ export default function ReworkHubPage() {
 
   return (
     <div className={styles.container}>
+      <QualityNav current="rework" />
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.titleArea}>

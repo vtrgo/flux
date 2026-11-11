@@ -1,0 +1,48 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import React from "react";
+import { Navigation } from "./Navigation";
+
+const mockUsePathname = vi.fn();
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockUsePathname(),
+}));
+
+vi.mock("../contexts/AuthContext", () => ({
+  useAuth: () => ({
+    isAdmin: false,
+    user: { id: "u1", username: "tester", role: "technician", department: "assembly" },
+  }),
+}));
+
+describe("Navigation Component", () => {
+  it("renders main navigation links without separate NCR or Rework tracker buttons", () => {
+    mockUsePathname.mockReturnValue("/");
+    render(<Navigation />);
+
+    expect(screen.getByRole("link", { name: /^Dashboard$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Weekly Report$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Timesheet$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i })).toBeInTheDocument();
+
+    // Verify NCR Tracker and Rework Tracker are NOT in the main navigation
+    expect(screen.queryByRole("link", { name: /^NCR Tracker$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Rework Tracker$/i })).not.toBeInTheDocument();
+  });
+
+  it("highlights Quality / PM Hub link when visiting /quality, /ncrs, or /rework", () => {
+    mockUsePathname.mockReturnValue("/quality");
+    const { unmount } = render(<Navigation />);
+    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i }).className).toContain("vtr-btn-active");
+    unmount();
+
+    mockUsePathname.mockReturnValue("/ncrs");
+    const { unmount: unmount2 } = render(<Navigation />);
+    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i }).className).toContain("vtr-btn-active");
+    unmount2();
+
+    mockUsePathname.mockReturnValue("/rework");
+    render(<Navigation />);
+    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i }).className).toContain("vtr-btn-active");
+  });
+});

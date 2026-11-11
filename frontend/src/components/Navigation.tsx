@@ -24,6 +24,11 @@ export function Navigation() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const getClassName = (path: string) => {
+    if (path === "/quality") {
+      return (pathname === "/quality" || pathname === "/ncrs" || pathname === "/rework")
+        ? "vtr-btn vtr-btn-active"
+        : "vtr-btn";
+    }
     return pathname === path ? "vtr-btn vtr-btn-active" : "vtr-btn";
   };
 
@@ -65,18 +70,6 @@ export function Navigation() {
         className={getClassName("/quality")}
       >
         Quality / PM Hub
-      </Link>
-      <Link 
-        href="/ncrs" 
-        className={getClassName("/ncrs")}
-      >
-        NCR Tracker
-      </Link>
-      <Link 
-        href="/rework" 
-        className={getClassName("/rework")}
-      >
-        Rework Tracker
       </Link>
 
       <div className={styles.dropdownContainer} ref={dropdownRef}>

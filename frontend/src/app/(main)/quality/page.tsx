@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useSSE } from "../../../components/SSEProvider";
 import { fetchApi } from "../../../lib/api";
-import Link from "next/link";
 import styles from "./quality.module.css";
 import { Machine, Defect, NCR } from "../../../types";
 
@@ -14,8 +13,8 @@ import { AttachmentViewer } from "../../../components/AttachmentViewer";
 import { FilterButtonGroup } from "../../../components/FilterButtonGroup";
 import { useAppHotkeys } from "../../../hooks/useAppHotkeys";
 import { formatDepartmentName } from "../../../lib/departments";
-import { ClipboardIcon } from "../../../components/ui/Icons";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
+import { QualityNav } from "../../../components/QualityNav";
 
 export default function QualityResolutionHub() {
   const [defects, setDefects] = useState<Defect[]>([]);
@@ -167,9 +166,6 @@ export default function QualityResolutionHub() {
       <header className={`${styles.header} no-print`}>
         <h1 className={styles.title} style={{ color: 'var(--vtr-theme-primary)' }}>Quality / PM Hub</h1>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <Link href="/ncrs" className="vtr-btn vtr-btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', textDecoration: 'none' }}>
-            <ClipboardIcon size={14} /> NCR Tracker
-          </Link>
           <button className="vtr-btn" onClick={openNewNCRModal} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.2, borderColor: 'var(--vtr-theme-primary)' }}>
             <span>+ CREATE NCR</span>
             <span style={{ fontSize: '0.65rem', opacity: 0.7, textTransform: 'none' }}>(Non-Conformance)</span>
@@ -180,6 +176,8 @@ export default function QualityResolutionHub() {
           </button>
         </div>
       </header>
+
+      <QualityNav current="issues" />
 
       <div className={`${styles.filters} no-print`}>
         <input 
