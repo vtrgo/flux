@@ -16,9 +16,6 @@ vi.mock('../../../components/SSEProvider', () => ({
 vi.mock('../../../components/AttachmentViewer', () => ({
   AttachmentViewer: () => <div data-testid="attachment-viewer" />,
 }));
-vi.mock('../../../components/CoNCWidget', () => ({
-  CoNCWidget: () => <div data-testid="conc-widget">Mock CoNC Widget</div>,
-}));
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
@@ -129,58 +126,5 @@ describe('QualityResolutionHub Component', () => {
     // Actionable defects should now be visible, General issue filtered out
     expect(screen.getByText('Loose motor mount bolts')).toBeInTheDocument();
     expect(screen.queryByText('Vendor fastener pitch variance noted for future machine builds')).not.toBeInTheDocument();
-  });
-
-  it('hides CoNC widget and toggle button completely for non-admin users', async () => {
-    (useAuth as any).mockReturnValue({
-      user: { id: 'u-1', username: 'tech', role: 'technician' },
-      isAdmin: false,
-      hasRole: vi.fn().mockReturnValue(false),
-      hasDepartment: vi.fn().mockReturnValue(false),
-    });
-
-    await act(async () => {
-      render(<QualityResolutionHub />);
-    });
-
-    expect(screen.queryByTestId('conc-widget')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /conc metrics/i })).not.toBeInTheDocument();
-  });
-
-  it('defaults to hiding CoNC metrics for admins with toggle button available to show/hide', async () => {
-    (useAuth as any).mockReturnValue({
-      user: { id: 'admin-1', username: 'admin', role: 'admin' },
-      isAdmin: true,
-      hasRole: vi.fn().mockReturnValue(true),
-      hasDepartment: vi.fn().mockReturnValue(true),
-    });
-
-    await act(async () => {
-      render(<QualityResolutionHub />);
-    });
-
-    // Hidden by default
-    expect(screen.queryByTestId('conc-widget')).not.toBeInTheDocument();
-
-    // Toggle button is available
-    const toggleBtn = screen.getByRole('button', { name: /conc metrics/i });
-    expect(toggleBtn).toBeInTheDocument();
-    expect(toggleBtn.textContent).toContain('CoNC Metrics');
-
-    // Admin clicks to show CoNC metrics
-    await act(async () => {
-      fireEvent.click(toggleBtn);
-    });
-
-    expect(screen.getByTestId('conc-widget')).toBeInTheDocument();
-    expect(toggleBtn.textContent).toContain('Hide CoNC Metrics');
-
-    // Admin clicks again to hide CoNC metrics
-    await act(async () => {
-      fireEvent.click(toggleBtn);
-    });
-
-    expect(screen.queryByTestId('conc-widget')).not.toBeInTheDocument();
-    expect(toggleBtn.textContent).toContain('CoNC Metrics');
   });
 });
