@@ -23,13 +23,13 @@ export function Navigation() {
         href="/timesheet" 
         className={getClassName("/timesheet")}
       >
-        Timesheet
+        Time Tracking
       </Link>
       <Link 
         href="/quality" 
         className={getClassName("/quality")}
       >
-        Quality / PM Hub
+        Quality Hub
       </Link>
     </div>
   );

@@ -14,8 +14,8 @@ describe("Navigation Component", () => {
     render(<Navigation />);
 
     expect(screen.getByRole("link", { name: /^Dashboard$/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Timesheet$/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Time Tracking$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Quality Hub$/i })).toBeInTheDocument();
 
     // Verify Weekly Report is removed from main nav (accessed via Dashboard)
     expect(screen.queryByRole("link", { name: /^Weekly Report$/i })).not.toBeInTheDocument();
@@ -31,19 +31,19 @@ describe("Navigation Component", () => {
     expect(screen.queryByRole("link", { name: /^Rework Tracker$/i })).not.toBeInTheDocument();
   });
 
-  it("highlights Quality / PM Hub link when visiting /quality, /ncrs, or /rework", () => {
+  it("highlights Quality Hub link when visiting /quality, /ncrs, or /rework", () => {
     mockUsePathname.mockReturnValue("/quality");
     const { unmount } = render(<Navigation />);
-    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i }).className).toContain("vtr-btn-active");
+    expect(screen.getByRole("link", { name: /^Quality Hub$/i }).className).toContain("vtr-btn-active");
     unmount();
 
     mockUsePathname.mockReturnValue("/ncrs");
     const { unmount: unmount2 } = render(<Navigation />);
-    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i }).className).toContain("vtr-btn-active");
+    expect(screen.getByRole("link", { name: /^Quality Hub$/i }).className).toContain("vtr-btn-active");
     unmount2();
 
     mockUsePathname.mockReturnValue("/rework");
     render(<Navigation />);
-    expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i }).className).toContain("vtr-btn-active");
+    expect(screen.getByRole("link", { name: /^Quality Hub$/i }).className).toContain("vtr-btn-active");
   });
 });
