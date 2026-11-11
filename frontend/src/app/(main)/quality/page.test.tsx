@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import QualityResolutionHub from './page';
 import { fetchApi } from '../../../lib/api';
@@ -126,5 +127,31 @@ describe('QualityResolutionHub Component', () => {
     // Actionable defects should now be visible, General issue filtered out
     expect(screen.getByText('Loose motor mount bolts')).toBeInTheDocument();
     expect(screen.queryByText('Vendor fastener pitch variance noted for future machine builds')).not.toBeInTheDocument();
+  });
+
+  it('opens issue modal when clicking + ADD ISSUE button or pressing hotkey c', async () => {
+    const user = userEvent.setup();
+    await act(async () => {
+      render(<QualityResolutionHub />);
+    });
+
+    // Verify + ADD ISSUE button exists and triggers modal
+    const addBtn = screen.getByRole('button', { name: /\+ ADD ISSUE/i });
+    expect(addBtn).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(addBtn);
+    });
+    expect(screen.getByText('Log New Issue')).toBeInTheDocument();
+
+    // Close modal
+    const cancelBtn = screen.getByRole('button', { name: /cancel/i });
+    await act(async () => {
+      fireEvent.click(cancelBtn);
+    });
+    expect(screen.queryByText('Log New Issue')).not.toBeInTheDocument();
+
+    // Trigger via hotkey 'c'
+    await user.keyboard('c');
+    expect(screen.getByText('Log New Issue')).toBeInTheDocument();
   });
 });

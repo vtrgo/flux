@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import styles from "./rework.module.css";
 import { useReworkData } from "../../../hooks/useReworkData";
 import { ReworkItem, ReworkPartType } from "../../../types";
@@ -8,6 +8,7 @@ import { ReworkModal } from "../../../components/ReworkModal";
 import { ControlsSchematicTracker } from "../../../components/ControlsSchematicTracker";
 import { FilterButtonGroup } from "../../../components/FilterButtonGroup";
 import { QualityNav } from "../../../components/QualityNav";
+import { useAppHotkeys } from "../../../hooks/useAppHotkeys";
 import { fetchApi } from "../../../lib/api";
 import { toast } from "sonner";
 
@@ -17,6 +18,23 @@ export default function ReworkHubPage() {
   const [typeFilter, setTypeFilter] = useState<string>("All");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<ReworkItem | null>(null);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const handleOpenNew = () => {
+    setSelectedItem(null);
+    setIsModalOpen(true);
+  };
+
+  useAppHotkeys("/", (e) => {
+    e.preventDefault();
+    searchInputRef.current?.focus();
+  });
+
+  useAppHotkeys("c", (e) => {
+    e.preventDefault();
+    handleOpenNew();
+  });
 
   const { items, loading, refetch } = useReworkData({
     view: activeTab === "controls" ? "all" : activeTab,
@@ -53,11 +71,6 @@ export default function ReworkHubPage() {
 
   const handleRowClick = (item: ReworkItem) => {
     setSelectedItem(item);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenNew = () => {
-    setSelectedItem(null);
     setIsModalOpen(true);
   };
 
@@ -104,8 +117,14 @@ export default function ReworkHubPage() {
         </div>
 
         <div className={styles.headerActions}>
-          <button className="vtr-btn vtr-btn-primary" onClick={handleOpenNew}>
-            + Log Rework Item
+          <button
+            type="button"
+            className="vtr-btn vtr-btn-primary"
+            onClick={handleOpenNew}
+            style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.2 }}
+          >
+            <span>+ Log Rework Item</span>
+            <span style={{ fontSize: "0.65rem", opacity: 0.85, textTransform: "none" }}>(Press &apos;C&apos;)</span>
           </button>
         </div>
       </div>
@@ -163,6 +182,7 @@ export default function ReworkHubPage() {
           {/* Controls Bar */}
           <div className={styles.controls}>
             <input
+              ref={searchInputRef}
               type="text"
               className={styles.searchInput}
               placeholder="Search part #, description, project..."

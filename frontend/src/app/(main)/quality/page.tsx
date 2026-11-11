@@ -75,11 +75,6 @@ export default function QualityResolutionHub() {
     setIsModalOpen(true);
   };
 
-  const openNewNCRModal = () => {
-    setEditingNCR(null);
-    setIsNCRModalOpen(true);
-  };
-
   useAppHotkeys('/', (e) => {
     e.preventDefault();
     searchInputRef.current?.focus();
@@ -166,13 +161,14 @@ export default function QualityResolutionHub() {
       <header className={`${styles.header} no-print`}>
         <h1 className={styles.title} style={{ color: 'var(--vtr-theme-primary)' }}>Quality / PM Hub</h1>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <button className="vtr-btn" onClick={openNewNCRModal} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.2, borderColor: 'var(--vtr-theme-primary)' }}>
-            <span>+ CREATE NCR</span>
-            <span style={{ fontSize: '0.65rem', opacity: 0.7, textTransform: 'none' }}>(Non-Conformance)</span>
-          </button>
-          <button className="vtr-btn" onClick={openNewModal} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.2 }}>
+          <button
+            type="button"
+            className="vtr-btn vtr-btn-primary"
+            onClick={openNewModal}
+            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.2 }}
+          >
             <span>+ ADD ISSUE</span>
-            <span style={{ fontSize: '0.65rem', opacity: 0.7, textTransform: 'none' }}>(Press &apos;C&apos;)</span>
+            <span style={{ fontSize: '0.65rem', opacity: 0.85, textTransform: 'none' }}>(Press &apos;C&apos;)</span>
           </button>
         </div>
       </header>

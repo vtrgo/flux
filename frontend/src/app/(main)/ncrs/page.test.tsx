@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import NCRTrackerPage from './page';
 import { fetchApi } from '../../../lib/api';
@@ -114,6 +115,18 @@ describe('NCRTrackerPage', () => {
     await act(async () => {
       fireEvent.click(createBtn);
     });
+
+    expect(screen.getByText(/Fabricated Components/i)).toBeDefined();
+    expect(screen.getByLabelText(/NCR Identification #/i)).toBeDefined();
+  });
+
+  it('opens NCR creation modal when pressing hotkey c', async () => {
+    const user = userEvent.setup();
+    await act(async () => {
+      render(<NCRTrackerPage />);
+    });
+
+    await user.keyboard('c');
 
     expect(screen.getByText(/Fabricated Components/i)).toBeDefined();
     expect(screen.getByLabelText(/NCR Identification #/i)).toBeDefined();

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import ReworkHubPage from './page';
 import { fetchApi } from '../../../lib/api';
@@ -158,5 +159,16 @@ describe('ReworkHubPage', () => {
     expect(screen.getByText('Log Rework / Service Part')).toBeDefined();
     expect(screen.getByText('1. Design Department Procedure')).toBeDefined();
     expect(screen.getByText('2. Project Management Review')).toBeDefined();
+  });
+
+  it('opens rework modal when pressing hotkey c', async () => {
+    const user = userEvent.setup();
+    await act(async () => {
+      render(<ReworkHubPage />);
+    });
+
+    await user.keyboard('c');
+
+    expect(screen.getByText('Log Rework / Service Part')).toBeDefined();
   });
 });

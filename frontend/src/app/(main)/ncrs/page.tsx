@@ -151,8 +151,10 @@ export default function NCRTrackerPage() {
             type="button"
             className="vtr-btn vtr-btn-primary"
             onClick={openCreateModal}
+            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.2 }}
           >
-            + CREATE NCR <span style={{ fontSize: "0.75rem", opacity: 0.8 }}>(Press &apos;C&apos;)</span>
+            <span>+ CREATE NCR</span>
+            <span style={{ fontSize: '0.65rem', opacity: 0.85, textTransform: 'none' }}>(Press &apos;C&apos;)</span>
           </button>
         </div>
       </header>
