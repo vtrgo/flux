@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'sonner';
 import { SettingsIcon } from './ui/Icons';
+import { openOnboardingTour } from '../hooks/useOnboardingTour';
 
 export function UserMenu() {
   const { user, logout, loading } = useAuth();
@@ -98,6 +99,17 @@ export function UserMenu() {
           </span>
         </div>
       </div>
+
+      <button 
+        type="button"
+        onClick={() => openOnboardingTour()}
+        className="vtr-btn vtr-btn-secondary" 
+        style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem' }}
+        title="Replay Shop Floor Orientation Tour"
+        data-testid="replay-tour-btn"
+      >
+        Tour
+      </button>
 
       <button 
         onClick={handleLogout} 

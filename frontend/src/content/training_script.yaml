@@ -1,0 +1,101 @@
+# vtrFlux Shop Floor Training Script
+# -------------------------------------------------------------
+# This file is the single source of truth for user training,
+# onboarding walkthroughs, and in-app guidance.
+#
+# Rules for editing:
+# 1. Keep sentences short, direct, and free of software jargon.
+# 2. Focus on physical shop-floor realities: machines, feeders, parts, and hours.
+# 3. Add or edit steps as needed. The interface will reflect these changes.
+# -------------------------------------------------------------
+
+version: "1.0"
+
+tracks:
+  # -----------------------------------------------------------
+  # Track 1: First-Run Shop Tour (Beginner's Walkthrough Modal)
+  # Triggered on a user's first login, or replayable from Help.
+  # -----------------------------------------------------------
+  first_run_tour:
+    id: "first_run_tour"
+    title: "Welcome to vtrFlux"
+    description: "A quick 4-step orientation to get you started on the shop floor."
+    steps:
+      - id: "welcome"
+        badge: "Orientation"
+        title: "Welcome to vtrFlux"
+        headline: "Your digital shop floor."
+        message: >
+          Flux replaces paper travelers, lost clipboards, and verbal handoffs.
+          Everything you need to build, track, and ship feeders is updated
+          in real time across the shop.
+        action_hint: "Click Next to see how to find your daily work."
+
+      - id: "departments"
+        badge: "Navigation"
+        title: "Finding Your Work"
+        headline: "Never wonder what to build next."
+        message: >
+          Click the Departments dropdown in the top bar to open your station:
+          Laser, Machine Shop, Enclosures, Controls, or Assembly.
+          Your department's queue is prioritized so you always know which job comes next.
+        action_hint: "Look for the Departments dropdown in the top navigation bar."
+        target_route: "/"
+
+      - id: "timesheet"
+        badge: "Time Entry"
+        title: "Logging Your Hours"
+        headline: "Every hour counts toward job profitability."
+        message: >
+          Open the Timesheet tab every day to log your hours directly against
+          the machine or feeder you worked on. Accurate time logging ensures we quote
+          future jobs properly and protects our margins.
+        action_hint: "Log time at the end of every shift or job switch."
+        target_route: "/timesheet"
+
+      - id: "reporting_issues"
+        badge: "Quality"
+        title: "Flagging Problems Early"
+        headline: "Don't let a bad print or missing part stall your bench."
+        message: >
+          If a part doesn't fit, a print is unclear, or material is missing,
+          open the machine record and click Report Issue. Snap a photo with your
+          phone or tablet so leads and engineering can resolve it immediately.
+        action_hint: "Reporting problems early prevents hidden scrap and rework."
+        target_route: "/quality"
+
+  # -----------------------------------------------------------
+  # Track 2: Core Floor Operations (Reference Guides)
+  # Used in the Help & Guides center for on-demand learning.
+  # -----------------------------------------------------------
+  floor_basics:
+    id: "floor_basics"
+    title: "Daily Floor Operations"
+    description: "Detailed step-by-step guides for everyday tasks on the floor."
+    steps:
+      - id: "guide_log_time"
+        badge: "Timesheets"
+        title: "How to Log Your Daily Hours"
+        headline: "Step-by-step guide to filling out your weekly timesheet."
+        message: >
+          1. Click Timesheet in the top navigation bar.
+          2. Find your machine or feeder serial number in the list.
+          3. Enter the exact hours you worked on that job for today.
+          4. For shop cleaning, tool maintenance, or meetings, select the appropriate shop overhead code.
+          5. Click Save. At the end of the week, review your total hours and click Submit.
+        action_hint: "Submit your timesheet by Friday afternoon for supervisor review."
+        target_route: "/timesheet"
+
+      - id: "guide_report_defect"
+        badge: "Defects"
+        title: "How to Report a Defective or Missing Part"
+        headline: "What to do when something isn't right on your bench."
+        message: >
+          1. Open the machine or order you are currently working on.
+          2. Click the Report Issue button.
+          3. Select the severity (Low, Medium, High / Blocker).
+          4. Enter a clear description of what is wrong (e.g., 'Drawing rev B specifies 1/4-20 tap, part arrived unthreaded').
+          5. Take and attach a photo if applicable.
+          6. Submit the issue. Your department lead will be notified immediately.
+        action_hint: "Attach clear photos whenever possible to speed up engineering review."
+        target_route: "/quality"

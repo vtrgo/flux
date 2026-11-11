@@ -4,10 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "predev": "node scripts/sync-training.mjs",
     "build": "next build",
+    "prebuild": "node scripts/sync-training.mjs",
+    "sync:training": "node scripts/sync-training.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pretest": "node scripts/sync-training.mjs"
   },
   "dependencies": {
     "cmdk": "^1.1.1",
@@ -16,7 +20,8 @@
     "react-dom": "19.2.8",
     "react-hotkeys-hook": "^5.3.3",
     "react-virtuoso": "^4.18.12",
-    "sonner": "^2.0.8"
+    "sonner": "^2.0.8",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.1",

@@ -1,0 +1,113 @@
+"use client";
+
+import { useState, useEffect, useCallback } from 'react';
+import type { TrainingScript, TrainingStep, TrainingTrack } from '../types/training';
+import rawTrainingData from '../content/training_script.json';
+
+const STORAGE_KEY = 'vtr_flux_tour_completed';
+
+const trainingData = rawTrainingData as unknown as TrainingScript;
+
+export function openOnboardingTour(trackId: string = 'first_run_tour') {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('vtr:reopen-tour', { detail: { trackId } }));
+  }
+}
+
+export function useOnboardingTour(trackId: string = 'first_run_tour') {
+  const [isOpen, setIsOpen] = useState(false);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [isReady, setIsReady] = useState(false);
+
+  const track: TrainingTrack | undefined = trainingData.tracks?.[trackId];
+  const steps: TrainingStep[] = track?.steps || [];
+  const totalSteps = steps.length;
+  const currentStep = steps[currentStepIndex] || null;
+
+  // On client mount, check localStorage
+  useEffect(() => {
+    try {
+      const hasCompleted = localStorage.getItem(STORAGE_KEY);
+      if (!hasCompleted && totalSteps > 0) {
+        setIsOpen(true);
+      }
+    } catch {
+      // LocalStorage access may be restricted in some environments
+    } finally {
+      setIsReady(true);
+    }
+  }, [totalSteps]);
+
+  // Listen for programmatic replay events
+  useEffect(() => {
+    const handleReopen = (e: Event) => {
+      const customEvent = e as CustomEvent<{ trackId?: string }>;
+      if (!customEvent.detail?.trackId || customEvent.detail.trackId === trackId) {
+        setCurrentStepIndex(0);
+        setIsOpen(true);
+      }
+    };
+    window.addEventListener('vtr:reopen-tour', handleReopen);
+    return () => window.removeEventListener('vtr:reopen-tour', handleReopen);
+  }, [trackId]);
+
+  const completeTour = useCallback(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+    setIsOpen(false);
+  }, []);
+
+  const skipTour = useCallback(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+    setIsOpen(false);
+  }, []);
+
+  const restartTour = useCallback(() => {
+    setCurrentStepIndex(0);
+    setIsOpen(true);
+  }, []);
+
+  const nextStep = useCallback(() => {
+    if (currentStepIndex < totalSteps - 1) {
+      setCurrentStepIndex((prev) => prev + 1);
+    } else {
+      completeTour();
+    }
+  }, [currentStepIndex, totalSteps, completeTour]);
+
+  const prevStep = useCallback(() => {
+    if (currentStepIndex > 0) {
+      setCurrentStepIndex((prev) => prev - 1);
+    }
+  }, [currentStepIndex]);
+
+  const goToStep = useCallback((index: number) => {
+    if (index >= 0 && index < totalSteps) {
+      setCurrentStepIndex(index);
+    }
+  }, [totalSteps]);
+
+  return {
+    isOpen,
+    isReady,
+    trackTitle: track?.title || 'Tour',
+    currentStepIndex,
+    totalSteps,
+    currentStep,
+    isFirstStep: currentStepIndex === 0,
+    isLastStep: currentStepIndex === totalSteps - 1,
+    nextStep,
+    prevStep,
+    goToStep,
+    skipTour,
+    completeTour,
+    restartTour,
+  };
+}

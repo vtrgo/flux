@@ -77,4 +77,29 @@ describe('UserMenu Component', () => {
 
     expect(screen.getByText(/tech_ops/)).toBeDefined();
   });
+
+  it('renders Tour button and dispatches tour event on click', () => {
+    (useAuth as any).mockReturnValue({
+      user: {
+        id: 'u1',
+        username: 'jdoe',
+        role: 'operator',
+      },
+      loading: false,
+      logout: vi.fn(),
+    });
+
+    const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
+    render(<UserMenu />);
+
+    const tourBtn = screen.getByTestId('replay-tour-btn');
+    expect(tourBtn).toBeDefined();
+
+    tourBtn.click();
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'vtr:reopen-tour',
+      })
+    );
+  });
 });
