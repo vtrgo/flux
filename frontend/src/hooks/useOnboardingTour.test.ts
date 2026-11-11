@@ -1,6 +1,24 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useOnboardingTour, openOnboardingTour } from './useOnboardingTour';
+
+vi.mock('../content/training_script.json', () => ({
+  default: {
+    version: '1.0',
+    tracks: {
+      first_run_tour: {
+        id: 'first_run_tour',
+        title: 'Welcome Tour',
+        steps: [
+          { id: 's1', title: 'Step 1', message: 'Msg 1' },
+          { id: 's2', title: 'Step 2', message: 'Msg 2' },
+          { id: 's3', title: 'Step 3', message: 'Msg 3' },
+          { id: 's4', title: 'Step 4', message: 'Msg 4' },
+        ],
+      },
+    },
+  },
+}));
 
 describe('useOnboardingTour', () => {
   beforeEach(() => {
@@ -14,7 +32,7 @@ describe('useOnboardingTour', () => {
     expect(result.current.isOpen).toBe(true);
     expect(result.current.currentStepIndex).toBe(0);
     expect(result.current.totalSteps).toBe(4);
-    expect(result.current.currentStep?.id).toBe('welcome');
+    expect(result.current.currentStep?.id).toBe('s1');
     expect(result.current.isFirstStep).toBe(true);
     expect(result.current.isLastStep).toBe(false);
   });
@@ -38,7 +56,7 @@ describe('useOnboardingTour', () => {
     });
 
     expect(result.current.currentStepIndex).toBe(1);
-    expect(result.current.currentStep?.id).toBe('departments');
+    expect(result.current.currentStep?.id).toBe('s2');
     expect(result.current.isFirstStep).toBe(false);
 
     act(() => {

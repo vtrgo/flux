@@ -3,6 +3,50 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import { OnboardingCarousel } from './OnboardingCarousel';
 
+vi.mock('../content/training_script.json', () => ({
+  default: {
+    version: '1.0',
+    tracks: {
+      first_run_tour: {
+        id: 'first_run_tour',
+        title: 'Welcome Tour',
+        steps: [
+          {
+            id: 'step-1',
+            badge: 'Orientation',
+            title: 'Welcome Tour',
+            headline: 'Intro Headline',
+            message: 'Intro Message',
+            action_hint: 'Intro Tip',
+          },
+          {
+            id: 'step-2',
+            badge: 'Navigation',
+            title: 'Nav Title',
+            headline: 'Nav Headline',
+            message: 'Nav Message',
+            action_hint: 'Nav Tip',
+          },
+          {
+            id: 'step-3',
+            badge: 'Time Entry',
+            title: 'Time Title',
+            headline: 'Time Headline',
+            message: 'Time Message',
+          },
+          {
+            id: 'step-4',
+            badge: 'Quality',
+            title: 'Quality Title',
+            headline: 'Quality Headline',
+            message: 'Quality Message',
+          },
+        ],
+      },
+    },
+  },
+}));
+
 describe('OnboardingCarousel', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -14,9 +58,9 @@ describe('OnboardingCarousel', () => {
       render(<OnboardingCarousel />);
     });
 
-    expect(screen.getByText('Welcome to vtrFlux')).toBeInTheDocument();
+    expect(screen.getByText('Welcome Tour')).toBeInTheDocument();
     expect(screen.getByText('Orientation')).toBeInTheDocument();
-    expect(screen.getByText('Your digital shop floor.')).toBeInTheDocument();
+    expect(screen.getByText('Intro Headline')).toBeInTheDocument();
     expect(screen.getByText('1 of 4')).toBeInTheDocument();
     expect(screen.getByTestId('onboarding-next-btn')).toHaveTextContent('Next');
     // On first step, Back button should not be present
@@ -33,7 +77,7 @@ describe('OnboardingCarousel', () => {
       fireEvent.click(screen.getByTestId('onboarding-next-btn'));
     });
 
-    expect(screen.getByText('Finding Your Work')).toBeInTheDocument();
+    expect(screen.getByText('Nav Title')).toBeInTheDocument();
     expect(screen.getByText('Navigation')).toBeInTheDocument();
     expect(screen.getByText('2 of 4')).toBeInTheDocument();
     expect(screen.getByTestId('onboarding-prev-btn')).toBeInTheDocument();

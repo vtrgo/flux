@@ -19,27 +19,27 @@ tracks:
   first_run_tour:
     id: "first_run_tour"
     title: "Welcome to vtrFlux"
-    description: "A quick 4-step orientation to get you started on the shop floor."
+    description: "A quick 4-step orientation to get you started with Flux."
     steps:
       - id: "welcome"
         badge: "Orientation"
         title: "Welcome to vtrFlux"
         headline: "Your digital shop floor."
         message: >
-          Flux replaces paper travelers, lost clipboards, and verbal handoffs.
-          Everything you need to build, track, and ship feeders is updated
+          Flux replaces paper forms, lost clipboards, and verbal hand-offs.
+          Everything you need to build, track, and ship a VTR Feeder is updated
           in real time across the shop.
         action_hint: "Click Next to see how to find your daily work."
 
       - id: "departments"
         badge: "Navigation"
-        title: "Finding Your Work"
-        headline: "Never wonder what to build next."
+        title: "Finding Your Way Around."
+        headline: "Flux revolves around the project."
         message: >
-          Click the Departments dropdown in the top bar to open your station:
-          Laser, Machine Shop, Enclosures, Controls, or Assembly.
-          Your department's queue is prioritized so you always know which job comes next.
-        action_hint: "Look for the Departments dropdown in the top navigation bar."
+          Before any work can be done inside Flux, we must create a project.
+          Projects contain all the information about a specific job, 
+          including its status, timeline, and assigned team members.
+        action_hint: "Look for the Project Configuration on the Dashboard page."
         target_route: "/"
 
       - id: "timesheet"
