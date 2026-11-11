@@ -41,7 +41,9 @@ describe('UserMenu Component', () => {
     render(<UserMenu />);
 
     expect(screen.getByText(/Justin \(justin@vtrfeedersolutions\.com\)/)).toBeDefined();
-    expect(screen.getByText('ADMIN')).toBeDefined();
+    const adminLink = screen.getByRole('link', { name: 'ADMIN' });
+    expect(adminLink).toBeInTheDocument();
+    expect(adminLink).toHaveAttribute('href', '/admin');
     expect(screen.getByText('QUALITY')).toBeDefined();
   });
 

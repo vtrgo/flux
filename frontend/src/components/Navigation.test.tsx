@@ -8,15 +8,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => mockUsePathname(),
 }));
 
-vi.mock("../contexts/AuthContext", () => ({
-  useAuth: () => ({
-    isAdmin: false,
-    user: { id: "u1", username: "tester", role: "technician", department: "assembly" },
-  }),
-}));
-
 describe("Navigation Component", () => {
-  it("renders main navigation links without departments dropdown or separate tracker buttons", () => {
+  it("renders main navigation links without departments dropdown, system admin, or separate tracker buttons", () => {
     mockUsePathname.mockReturnValue("/");
     render(<Navigation />);
 
@@ -27,6 +20,9 @@ describe("Navigation Component", () => {
 
     // Verify Departments dropdown is removed from main nav
     expect(screen.queryByRole("button", { name: /departments/i })).not.toBeInTheDocument();
+
+    // Verify System Admin is removed from main nav (navigated via user badge in UserMenu)
+    expect(screen.queryByRole("link", { name: /system admin/i })).not.toBeInTheDocument();
 
     // Verify NCR Tracker and Rework Tracker are NOT separate buttons
     expect(screen.queryByRole("link", { name: /^NCR Tracker$/i })).not.toBeInTheDocument();

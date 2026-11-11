@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'sonner';
@@ -86,17 +87,41 @@ export function UserMenu() {
               {deptLabel}
             </span>
           )}
-          <span style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.65rem',
-            color: user.role === 'admin' ? 'var(--accent-amber, #ffb000)' : 'var(--text-secondary)',
-            background: user.role === 'admin' ? 'rgba(255, 176, 0, 0.1)' : 'rgba(255, 255, 255, 0.05)',
-            padding: '0.1rem 0.35rem',
-            borderRadius: '2px',
-            border: `1px solid ${user.role === 'admin' ? 'rgba(255, 176, 0, 0.3)' : 'var(--vtr-card-border, #333)'}`
-          }}>
-            {roleLabel}
-          </span>
+          {user.role === 'admin' ? (
+            <Link
+              href="/admin"
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.65rem',
+                fontWeight: 600,
+                color: 'var(--accent-amber, #ffb000)',
+                background: 'rgba(255, 176, 0, 0.1)',
+                padding: '0.1rem 0.35rem',
+                borderRadius: '2px',
+                border: '1px solid rgba(255, 176, 0, 0.3)',
+                textDecoration: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                transition: 'all 0.15s ease',
+              }}
+              title="System Administration"
+            >
+              {roleLabel}
+            </Link>
+          ) : (
+            <span style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.65rem',
+              color: 'var(--text-secondary)',
+              background: 'rgba(255, 255, 255, 0.05)',
+              padding: '0.1rem 0.35rem',
+              borderRadius: '2px',
+              border: '1px solid var(--vtr-card-border, #333)'
+            }}>
+              {roleLabel}
+            </span>
+          )}
         </div>
       </div>
 
