@@ -9,14 +9,16 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("Navigation Component", () => {
-  it("renders main navigation links without departments dropdown, system admin, or separate tracker buttons", () => {
+  it("renders main navigation links without weekly report, departments dropdown, system admin, or separate tracker buttons", () => {
     mockUsePathname.mockReturnValue("/");
     render(<Navigation />);
 
     expect(screen.getByRole("link", { name: /^Dashboard$/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Weekly Report$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^Timesheet$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i })).toBeInTheDocument();
+
+    // Verify Weekly Report is removed from main nav (accessed via Dashboard)
+    expect(screen.queryByRole("link", { name: /^Weekly Report$/i })).not.toBeInTheDocument();
 
     // Verify Departments dropdown is removed from main nav
     expect(screen.queryByRole("button", { name: /departments/i })).not.toBeInTheDocument();

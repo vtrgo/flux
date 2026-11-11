@@ -20,12 +20,6 @@ export function Navigation() {
     <div className={styles.navContainer}>
       <Link href="/" className={getClassName("/")}>Dashboard</Link>
       <Link 
-        href="/reports" 
-        className={getClassName("/reports")}
-      >
-        Weekly Report
-      </Link>
-      <Link 
         href="/timesheet" 
         className={getClassName("/timesheet")}
       >
