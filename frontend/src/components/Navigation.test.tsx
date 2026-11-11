@@ -16,7 +16,7 @@ vi.mock("../contexts/AuthContext", () => ({
 }));
 
 describe("Navigation Component", () => {
-  it("renders main navigation links without separate NCR or Rework tracker buttons", () => {
+  it("renders main navigation links without departments dropdown or separate tracker buttons", () => {
     mockUsePathname.mockReturnValue("/");
     render(<Navigation />);
 
@@ -25,7 +25,10 @@ describe("Navigation Component", () => {
     expect(screen.getByRole("link", { name: /^Timesheet$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^Quality \/ PM Hub$/i })).toBeInTheDocument();
 
-    // Verify NCR Tracker and Rework Tracker are NOT in the main navigation
+    // Verify Departments dropdown is removed from main nav
+    expect(screen.queryByRole("button", { name: /departments/i })).not.toBeInTheDocument();
+
+    // Verify NCR Tracker and Rework Tracker are NOT separate buttons
     expect(screen.queryByRole("link", { name: /^NCR Tracker$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Rework Tracker$/i })).not.toBeInTheDocument();
   });
