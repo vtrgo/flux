@@ -14,6 +14,7 @@
     "pretest": "node scripts/sync-training.mjs"
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "cmdk": "^1.1.1",
     "next": "^16.3.5",
     "react": "19.2.8",
@@ -21,6 +22,7 @@
     "react-hotkeys-hook": "^5.3.3",
     "react-virtuoso": "^4.18.12",
     "sonner": "^2.0.8",
+    "three": "^0.187.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

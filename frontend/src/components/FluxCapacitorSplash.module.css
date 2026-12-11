@@ -1,0 +1,158 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 40%, #101420 0%, #05070B 80%, #010203 100%);
+  color: #ECEFF1;
+  overflow: hidden;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 0.4s ease-out;
+}
+
+.overlayFading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.canvasContainer {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fallbackCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fallbackEmblem {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid rgba(229, 43, 32, 0.5);
+  box-shadow: 0 0 40px rgba(229, 43, 32, 0.35), inset 0 0 24px rgba(255, 122, 0, 0.25);
+  animation: fallbackSpin 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fallbackSpin {
+  0% {
+    transform: rotate(0deg) scale(0.92);
+  }
+  100% {
+    transform: rotate(1080deg) scale(1);
+  }
+}
+
+.hudHeader {
+  position: absolute;
+  top: 26px;
+  left: 30px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hudTitle {
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.vtrPrefix {
+  color: #A0AEC0;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+@keyframes fluxShimmer {
+  0%, 15% {
+    background-position: 140% center;
+  }
+  65%, 100% {
+    background-position: -140% center;
+  }
+}
+
+@keyframes fluxPulseGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(229, 43, 32, 0.75))
+            drop-shadow(0 0 22px rgba(229, 43, 32, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(229, 43, 32, 0.95))
+            drop-shadow(0 0 32px rgba(229, 43, 32, 0.55));
+  }
+}
+
+.fluxSuffix {
+  display: inline-block;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  margin-left: 3px;
+  color: #E52B20;
+  background: linear-gradient(
+    110deg,
+    #E52B20 0%,
+    #E52B20 36%,
+    #FFFFFF 50%,
+    #E52B20 64%,
+    #E52B20 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fluxShimmer 3.4s cubic-bezier(0.4, 0.0, 0.2, 1) infinite,
+             fluxPulseGlow 2.4s ease-in-out infinite alternate;
+}
+
+.bottomBar {
+  position: absolute;
+  bottom: 28px;
+  left: 30px;
+  right: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.statusText {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #90A4AE;
+}
+
+.statusSettled {
+  color: #FFB300;
+}
+
+.skipBtn {
+  pointer-events: auto;
+  background: rgba(16, 20, 30, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #B0BEC5;
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.skipBtn:hover {
+  color: #FFFFFF;
+  border-color: rgba(229, 43, 32, 0.7);
+  background: rgba(229, 43, 32, 0.18);
+}

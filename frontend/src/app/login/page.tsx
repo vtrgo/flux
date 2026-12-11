@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../contexts/AuthContext';
 import { Logo } from '../../components/Logo';
+import { FluxCapacitorSplash } from '../../components/FluxCapacitorSplash';
 import { toast } from 'sonner';
 import styles from './login.module.css';
 
@@ -33,6 +34,7 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [fromPath, setFromPath] = useState('/');
+  const [showSplash, setShowSplash] = useState(true);
 
   // Read "from" query param safely on client
   useEffect(() => {
@@ -87,6 +89,10 @@ export default function LoginPage() {
         </div>
       </div>
     );
+  }
+
+  if (!user && showSplash) {
+    return <FluxCapacitorSplash onComplete={() => setShowSplash(false)} />;
   }
 
   return (
