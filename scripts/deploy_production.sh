@@ -130,6 +130,12 @@ rm -f "$FLUX_DIR/internal/api/handlers_assembly.go" \
       "$FLUX_DIR/internal/api/handlers_kitting.go" \
       "$FLUX_DIR/internal/api/handlers_kitting_test.go" \
       "$FLUX_DIR/frontend/src/components/HeaderMetric.tsx" \
+      "$FLUX_DIR/frontend/src/components/CoNCWidget.tsx" \
+      "$FLUX_DIR/frontend/src/components/CoNCWidget.module.css" \
+      "$FLUX_DIR/frontend/src/components/CoNCWidget.test.tsx" \
+      "$FLUX_DIR/frontend/src/hooks/useCoNCData.ts" \
+      "$FLUX_DIR/frontend/src/hooks/useMachineFATReadiness.ts" \
+      "$FLUX_DIR/frontend/src/types/conc.ts" \
       "$FLUX_DIR/frontend/src/styles/assets.css" \
       "$FLUX_DIR/frontend/src/styles/creator.css" \
       "$FLUX_DIR/frontend/src/styles/index.css" 2>/dev/null || true
@@ -137,12 +143,16 @@ rm -f "$FLUX_DIR/internal/api/handlers_assembly.go" \
 # Ensure correct file permissions
 chown -R "$SERVICE_USER:$SERVICE_GROUP" "$FLUX_DIR"
 
-# 3. Apply Database Migrations
+# 3. Apply Database Migrations & Seed Default Splash Screen Setting
 echo "== [2/5] Enforcing Database Migrations =="
 if [ -f "$FLUX_DIR/scripts/bootstrap_flux_db.sh" ]; then
   (cd "$FLUX_DIR" && DB_NAME="flux" bash ./scripts/bootstrap_flux_db.sh)
 else
   echo "[Warning] bootstrap_flux_db.sh not found. Skipping migration step."
+fi
+
+if command -v psql >/dev/null 2>&1; then
+  (cd /tmp && sudo -u postgres psql -d "flux" -c "INSERT INTO system_settings (key, value) VALUES ('splash_screen_enabled', 'true') ON CONFLICT (key) DO NOTHING;" >/dev/null 2>&1) || true
 fi
 
 # 4. Build Static Frontend
@@ -166,7 +176,16 @@ echo "== [3/5] Building Next.js Static Frontend Export =="
   fi
 )
 
-# 5. Compile Embedded Go Executable
+# 5. Verify Static Export & Compile Embedded Go Executable
+if [ ! -f "$FLUX_DIR/frontend/out/login/index.html" ]; then
+  echo "[Error] Static frontend export missing login/index.html." >&2
+  exit 1
+fi
+if [ ! -f "$FLUX_DIR/frontend/out/assets/Triangle Icon_Solid.png" ]; then
+  echo "[Error] Static frontend export missing VTR monogram asset for splash/login Logo." >&2
+  exit 1
+fi
+
 echo "== [4/5] Compiling Single Go Executable =="
 mkdir -p "$FLUX_DIR/bin"
 GIT_VERSION="${RELEASE_TAG:-$(git -C "$FLUX_DIR" describe --tags --always 2>/dev/null || echo "prod")}"
