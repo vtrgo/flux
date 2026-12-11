@@ -7,6 +7,8 @@ export interface TrainingStep {
   action_hint?: string;
   target_route?: string;
   target_selector?: string;
+  showcase_port?: number;
+  transition_label?: string;
 }
 
 export interface TrainingTrack {

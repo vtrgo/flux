@@ -40,9 +40,10 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
       [displayName]
     );
 
+    const isMandatory = isTom;
+
     const {
       isOpen,
-      hasCompletedBefore,
       trackTitle,
       currentStepIndex,
       totalSteps,
@@ -54,15 +55,13 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
       goToStep,
       skipTour,
       completeTour,
-    } = useOnboardingTour(effectiveTrackId, storageKey);
-
-    const isStrictFirstRun = isTom && !hasCompletedBefore;
+    } = useOnboardingTour(effectiveTrackId, storageKey, isMandatory);
 
     const handleSkip = useCallback(() => {
-      if (isStrictFirstRun) return;
+      if (isMandatory) return;
       skipTour();
       if (onSkip) onSkip();
-    }, [isStrictFirstRun, skipTour, onSkip]);
+    }, [isMandatory, skipTour, onSkip]);
 
     const handleNext = useCallback(() => {
       if (isLastStep) {
@@ -73,9 +72,9 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
       }
     }, [isLastStep, completeTour, nextStep, onComplete]);
 
-    // Handle left/right arrow keys
+    // Handle left/right arrow keys during Phase 1 modal cards
     useEffect(() => {
-      if (!isOpen) return;
+      if (!isOpen || currentStep?.showcase_port) return;
 
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'ArrowRight') {
@@ -87,9 +86,71 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
 
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, handleNext, prevStep]);
+    }, [isOpen, currentStep?.showcase_port, handleNext, prevStep]);
 
     if (!isOpen || !currentStep) return null;
+
+    const resolvedTrackTitle = formatTokens(trackTitle) || trackTitle;
+    const resolvedStepTitle = formatTokens(currentStep.title) || currentStep.title;
+    const nextButtonLabel = currentStep.transition_label || (isLastStep ? 'Start Working' : 'Next');
+
+    // Phase 2: Fullscreen service iframe + upper-left docked tour dialog
+    if (currentStep.showcase_port) {
+      const protocol = typeof window !== 'undefined' ? window.location.protocol : 'http:';
+      const hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+      const showcaseUrl = `${protocol}//${hostname}:${currentStep.showcase_port}`;
+
+      return (
+        <div className={styles.showcaseStage} data-testid="showcase-stage">
+          <iframe
+            key={showcaseUrl}
+            src={showcaseUrl}
+            title={resolvedStepTitle}
+            className={styles.showcaseIframe}
+            data-testid="showcase-iframe"
+          />
+
+          <aside
+            className={styles.dockedCard}
+            role="dialog"
+            aria-label={resolvedStepTitle}
+            data-testid="docked-tour-dialog"
+          >
+            <div className={styles.dockedHeader}>
+              {currentStep.badge && (
+                <div className={styles.badge} style={{ marginBottom: 0 }}>
+                  {currentStep.badge}
+                </div>
+              )}
+              <span className={styles.dockedPortPill}>:{currentStep.showcase_port}</span>
+            </div>
+
+            <h2 className={styles.dockedTitle}>{resolvedStepTitle}</h2>
+
+            {currentStep.headline && (
+              <div className={styles.dockedHeadline}>{formatTokens(currentStep.headline)}</div>
+            )}
+
+            <p className={styles.dockedMessage}>{formatTokens(currentStep.message)}</p>
+
+            <div className={styles.dockedFooter}>
+              <span className={styles.counter}>
+                {currentStepIndex + 1} of {totalSteps}
+              </span>
+              <button
+                type="button"
+                className="vtr-btn vtr-btn-primary"
+                onClick={handleNext}
+                style={{ fontSize: '0.82rem', padding: '0.35rem 1rem' }}
+                data-testid="onboarding-next-btn"
+              >
+                {nextButtonLabel}
+              </button>
+            </div>
+          </aside>
+        </div>
+      );
+    }
 
     const footer = (
       <div className={styles.footerBar}>
@@ -112,7 +173,7 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
         </div>
 
         <div className={styles.buttonGroup}>
-          {!isStrictFirstRun && (
+          {!isMandatory && (
             <button
               type="button"
               className="vtr-btn vtr-btn-secondary"
@@ -143,21 +204,18 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
             style={{ fontSize: '0.82rem', padding: '0.35rem 1rem' }}
             data-testid="onboarding-next-btn"
           >
-            {isLastStep ? 'Start Working' : 'Next'}
+            {nextButtonLabel}
           </button>
         </div>
       </div>
     );
 
-    const resolvedTrackTitle = formatTokens(trackTitle) || trackTitle;
-    const resolvedStepTitle = formatTokens(currentStep.title) || currentStep.title;
-
     return (
       <Modal
         isOpen={isOpen}
-        onClose={isStrictFirstRun ? noop : handleSkip}
-        dismissible={!isStrictFirstRun}
-        closeOnBackdropClick={!isStrictFirstRun}
+        onClose={isMandatory ? noop : handleSkip}
+        dismissible={!isMandatory}
+        closeOnBackdropClick={!isMandatory}
         title={resolvedTrackTitle}
         subtitle={resolvedStepTitle !== resolvedTrackTitle ? resolvedStepTitle : undefined}
         size="md"

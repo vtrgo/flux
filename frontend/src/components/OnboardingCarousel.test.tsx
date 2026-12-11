@@ -74,6 +74,34 @@ vi.mock('../content/training_script.json', () => ({
             title: 'Track Build Progress',
             headline: 'Keep engineering hours and shop-floor milestones aligned.',
             message: 'Follow active builds from initial test run to final shipment.',
+            transition_label: 'Start Working',
+          },
+          {
+            id: 'showcase_marketing_cv',
+            badge: 'Showcase • 8081',
+            title: 'VTR Marketing & Computer Vision',
+            headline: 'Interactive computer vision showcase.',
+            message: 'Explore port 8081.',
+            showcase_port: 8081,
+            transition_label: 'Next',
+          },
+          {
+            id: 'showcase_scad',
+            badge: 'Showcase • 8082',
+            title: 'VTR SCAD (track-gen & putt)',
+            headline: 'Procedural CAD tooling.',
+            message: 'Explore port 8082.',
+            showcase_port: 8082,
+            transition_label: 'Next',
+          },
+          {
+            id: 'showcase_voxel',
+            badge: 'Showcase • 8083',
+            title: 'Voxel 3D CAD & Orientation',
+            headline: 'Volumetric voxelization.',
+            message: 'Explore port 8083.',
+            showcase_port: 8083,
+            transition_label: 'Enter vtrFlux',
           },
         ],
       },
@@ -199,8 +227,10 @@ describe('OnboardingCarousel', () => {
     expect(screen.queryByTestId('onboarding-slide-content')).not.toBeInTheDocument();
   });
 
-  it('locks down skip/close and personalizes Card 1 for Tom on first login', async () => {
+  it('runs mandatory two-phase tour and upper-left multi-port showcase for Tom on every login', async () => {
     mockAuthUser = { username: 'tom' };
+    // Even if localStorage has a completion flag, Tom's tour is mandatory every time
+    localStorage.setItem('vtr_flux_tour_completed_tom', 'true');
 
     await act(async () => {
       render(<OnboardingCarousel />);
@@ -209,10 +239,9 @@ describe('OnboardingCarousel', () => {
     // Personalized capitalized title & Card 1 content
     expect(screen.getByText('Welcome to vtrFlux, Tom')).toBeInTheDocument();
     expect(screen.getByText('Command Hub')).toBeInTheDocument();
-    expect(screen.getByText('One screen to run VTR Feeder Solutions.')).toBeInTheDocument();
-    expect(screen.getByText('1 of 3')).toBeInTheDocument();
+    expect(screen.getByText('1 of 6')).toBeInTheDocument();
 
-    // Skip and close buttons must not exist on Tom's first login
+    // Skip and close buttons must not exist for Tom
     expect(screen.queryByTestId('onboarding-skip-btn')).not.toBeInTheDocument();
     expect(screen.queryByTestId('modal-close-btn')).not.toBeInTheDocument();
 
@@ -223,7 +252,7 @@ describe('OnboardingCarousel', () => {
     });
     expect(screen.getByTestId('onboarding-slide-content')).toBeInTheDocument();
 
-    // Advance through all 3 steps and complete
+    // Advance to Card 2 -> Card 3 (Start Working)
     await act(async () => {
       fireEvent.click(screen.getByTestId('onboarding-next-btn'));
     });
@@ -235,10 +264,40 @@ describe('OnboardingCarousel', () => {
     expect(screen.getByText('Track Build Progress')).toBeInTheDocument();
     expect(screen.getByTestId('onboarding-next-btn')).toHaveTextContent('Start Working');
 
+    // Click Start Working -> transitions to upper-left docked showcase on port 8081
     await act(async () => {
       fireEvent.click(screen.getByTestId('onboarding-next-btn'));
     });
-    expect(localStorage.getItem('vtr_flux_tour_completed_tom')).toBe('true');
-    expect(screen.queryByTestId('onboarding-slide-content')).not.toBeInTheDocument();
+    expect(screen.getByTestId('docked-tour-dialog')).toBeInTheDocument();
+    expect(screen.getByText('VTR Marketing & Computer Vision')).toBeInTheDocument();
+    expect(screen.getByText(':8081')).toBeInTheDocument();
+    expect(screen.getByTestId('showcase-iframe')).toHaveAttribute('src', expect.stringContaining(':8081'));
+    expect(screen.getByText('4 of 6')).toBeInTheDocument();
+
+    // Click Next -> port 8082 (scad)
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('onboarding-next-btn'));
+    });
+    expect(screen.getByText('VTR SCAD (track-gen & putt)')).toBeInTheDocument();
+    expect(screen.getByText(':8082')).toBeInTheDocument();
+    expect(screen.getByTestId('showcase-iframe')).toHaveAttribute('src', expect.stringContaining(':8082'));
+    expect(screen.getByText('5 of 6')).toBeInTheDocument();
+
+    // Click Next -> port 8083 (voxel)
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('onboarding-next-btn'));
+    });
+    expect(screen.getByText('Voxel 3D CAD & Orientation')).toBeInTheDocument();
+    expect(screen.getByText(':8083')).toBeInTheDocument();
+    expect(screen.getByTestId('showcase-iframe')).toHaveAttribute('src', expect.stringContaining(':8083'));
+    expect(screen.getByText('6 of 6')).toBeInTheDocument();
+    expect(screen.getByTestId('onboarding-next-btn')).toHaveTextContent('Enter vtrFlux');
+
+    // Click Enter vtrFlux -> closes tour for current session
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('onboarding-next-btn'));
+    });
+    expect(screen.queryByTestId('docked-tour-dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('showcase-stage')).not.toBeInTheDocument();
   });
 });

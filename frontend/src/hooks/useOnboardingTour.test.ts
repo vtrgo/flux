@@ -125,4 +125,20 @@ describe('useOnboardingTour', () => {
     expect(result.current.isOpen).toBe(true);
     expect(result.current.currentStepIndex).toBe(0);
   });
+
+  it('always opens and ignores localStorage when mandatory is true', () => {
+    localStorage.setItem('vtr_flux_tour_completed_tom', 'true');
+
+    const { result } = renderHook(() =>
+      useOnboardingTour('first_run_tour', 'vtr_flux_tour_completed_tom', true)
+    );
+
+    expect(result.current.isOpen).toBe(true);
+
+    // skipTour must be a no-op when mandatory
+    act(() => {
+      result.current.skipTour();
+    });
+    expect(result.current.isOpen).toBe(true);
+  });
 });

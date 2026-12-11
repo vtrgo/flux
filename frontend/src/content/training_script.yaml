@@ -137,3 +137,34 @@ tracks:
           place, and replay this tour anytime from the top help menu.
         action_hint: "Open any project row to check current build status."
         target_route: "/timesheet"
+        transition_label: "Start Working"
+
+      - id: "showcase_marketing_cv"
+        badge: "Showcase • 8081"
+        title: "VTR Marketing & Computer Vision"
+        headline: "Interactive computer vision & sales showcase."
+        message: >
+          Explore live marketing and computer vision capabilities on port 8081.
+          Click Next when ready to continue to the next platform.
+        showcase_port: 8081
+        transition_label: "Next"
+
+      - id: "showcase_scad"
+        badge: "Showcase • 8082"
+        title: "VTR SCAD (track-gen & putt)"
+        headline: "Procedural CAD tooling & feeder track generation."
+        message: >
+          Interact with both track-gen and putt tooling generators on port 8082.
+          Click Next when ready to continue.
+        showcase_port: 8082
+        transition_label: "Next"
+
+      - id: "showcase_voxel"
+        badge: "Showcase • 8083"
+        title: "Voxel 3D CAD & Orientation"
+        headline: "Volumetric voxelization & 6-DoF orientation mastering."
+        message: >
+          Explore the 3D CAD identification and orientation mastering engine on
+          port 8083. Click Enter vtrFlux when finished.
+        showcase_port: 8083
+        transition_label: "Enter vtrFlux"

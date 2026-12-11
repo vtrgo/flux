@@ -16,7 +16,8 @@ export function openOnboardingTour(trackId: string = 'first_run_tour') {
 
 export function useOnboardingTour(
   trackId: string = 'first_run_tour',
-  storageKey: string = DEFAULT_STORAGE_KEY
+  storageKey: string = DEFAULT_STORAGE_KEY,
+  mandatory: boolean = false
 ) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -28,20 +29,27 @@ export function useOnboardingTour(
   const totalSteps = steps.length;
   const currentStep = steps[currentStepIndex] || null;
 
-  // On client mount, check localStorage
+  // On client mount, check localStorage (ignored when mandatory is true)
   useEffect(() => {
     try {
-      const hasCompleted = Boolean(localStorage.getItem(storageKey));
-      setHasCompletedBefore(hasCompleted);
-      if (!hasCompleted && totalSteps > 0) {
-        setIsOpen(true);
+      if (mandatory) {
+        setHasCompletedBefore(false);
+        if (totalSteps > 0) {
+          setIsOpen(true);
+        }
+      } else {
+        const hasCompleted = Boolean(localStorage.getItem(storageKey));
+        setHasCompletedBefore(hasCompleted);
+        if (!hasCompleted && totalSteps > 0) {
+          setIsOpen(true);
+        }
       }
     } catch {
       // LocalStorage access may be restricted in some environments
     } finally {
       setIsReady(true);
     }
-  }, [totalSteps, storageKey]);
+  }, [totalSteps, storageKey, mandatory]);
 
   // Listen for programmatic replay events
   useEffect(() => {
@@ -57,16 +65,19 @@ export function useOnboardingTour(
   }, [trackId]);
 
   const completeTour = useCallback(() => {
-    try {
-      localStorage.setItem(storageKey, 'true');
-    } catch {
-      // Ignore storage errors
+    if (!mandatory) {
+      try {
+        localStorage.setItem(storageKey, 'true');
+      } catch {
+        // Ignore storage errors
+      }
+      setHasCompletedBefore(true);
     }
-    setHasCompletedBefore(true);
     setIsOpen(false);
-  }, [storageKey]);
+  }, [storageKey, mandatory]);
 
   const skipTour = useCallback(() => {
+    if (mandatory) return;
     try {
       localStorage.setItem(storageKey, 'true');
     } catch {
@@ -74,7 +85,7 @@ export function useOnboardingTour(
     }
     setHasCompletedBefore(true);
     setIsOpen(false);
-  }, [storageKey]);
+  }, [storageKey, mandatory]);
 
   const restartTour = useCallback(() => {
     setCurrentStepIndex(0);

@@ -37,7 +37,7 @@ describe('training_script.yaml Schema Validation', () => {
     }
   });
 
-  it('contains the tom_first_run_tour track with 3 custom steps', () => {
+  it('contains the tom_first_run_tour track with 3 orientation steps and 3 showcase ports', () => {
     const rawContent = fs.readFileSync(yamlPath, 'utf8');
     const parsed = parse(rawContent);
 
@@ -45,7 +45,11 @@ describe('training_script.yaml Schema Validation', () => {
     expect(tomTour).toBeDefined();
     expect(tomTour.id).toBe('tom_first_run_tour');
     expect(tomTour.steps).toBeInstanceOf(Array);
-    expect(tomTour.steps).toHaveLength(3);
+    expect(tomTour.steps).toHaveLength(6);
     expect(tomTour.steps[0].title).toContain('{USER_NAME}');
+    expect(tomTour.steps[2].transition_label).toBe('Start Working');
+    expect(tomTour.steps[3].showcase_port).toBe(8081);
+    expect(tomTour.steps[4].showcase_port).toBe(8082);
+    expect(tomTour.steps[5].showcase_port).toBe(8083);
   });
 });
