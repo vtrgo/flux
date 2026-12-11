@@ -3,6 +3,11 @@ import { render, screen, act } from '@testing-library/react';
 import React from 'react';
 import { FluxCapacitorSplash } from './FluxCapacitorSplash';
 
+vi.mock('./SSEProvider', () => ({
+  useSSE: vi.fn(),
+  useSSEConnectionStatus: vi.fn().mockReturnValue(true),
+}));
+
 describe('FluxCapacitorSplash Component', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -12,13 +17,15 @@ describe('FluxCapacitorSplash Component', () => {
     vi.useRealTimers();
   });
 
-  it('renders only the flux capacitor animation without HUD text or skip button', () => {
+  it('renders the vtrFlux logo and flux capacitor animation without status text or skip button', () => {
     render(<FluxCapacitorSplash onComplete={vi.fn()} />);
 
     expect(screen.getByTestId('flux-capacitor-splash')).toBeInTheDocument();
+    expect(screen.getByAltText('VTR Monogram')).toBeInTheDocument();
+    expect(screen.getByText('vtr')).toBeInTheDocument();
+    expect(screen.getByText('Flux')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByText(/Initializing Flux Capacitor/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/vtr/i)).not.toBeInTheDocument();
   });
 
   it('plays slow 7-second rotational phase, 3-second front-facing settling phase, then calls onComplete', () => {

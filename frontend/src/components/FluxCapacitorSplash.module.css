@@ -20,6 +20,14 @@
   display: block;
 }
 
+.logoTopLeft {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  z-index: 10;
+  pointer-events: none;
+}
+
 .fallbackCenter {
   position: absolute;
   inset: 0;

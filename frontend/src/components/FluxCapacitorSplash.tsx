@@ -7,6 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { Logo } from './Logo';
 import styles from './FluxCapacitorSplash.module.css';
 
 export interface FluxCapacitorSplashProps {
@@ -458,6 +459,10 @@ export function FluxCapacitorSplash({
       role="status"
       aria-label="vtrFlux Loading Screen"
     >
+      <div className={styles.logoTopLeft}>
+        <Logo width={45} height={45} />
+      </div>
+
       <div ref={containerRef} className={styles.canvasContainer} />
 
       {webglUnavailable && (
