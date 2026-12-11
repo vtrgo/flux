@@ -180,6 +180,16 @@ type UpdateTimezoneRequest struct {
 	Timezone string `json:"timezone"`
 }
 
+// SplashScreenResponse represents the response containing the splash screen toggle state
+type SplashScreenResponse struct {
+	Enabled bool `json:"enabled"`
+}
+
+// UpdateSplashScreenRequest represents the payload to update the splash screen toggle
+type UpdateSplashScreenRequest struct {
+	Enabled bool `json:"enabled"`
+}
+
 // TimezoneOption represents a selectable timezone in the predefined list
 type TimezoneOption struct {
 	ID     string `json:"id"`     // IANA Timezone identifier, e.g. "America/Toronto"

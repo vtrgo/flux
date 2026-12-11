@@ -144,6 +144,8 @@ func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/system/timezone", handleGetTimezone)
 	mux.HandleFunc("GET /api/system/timezones", handleGetAvailableTimezones)
 	mux.Handle("PUT /api/system/timezone", RequireRole("admin")(http.HandlerFunc(handleUpdateTimezone)))
+	mux.HandleFunc("GET /api/system/splash-screen", handleGetSplashScreen)
+	mux.Handle("PUT /api/system/splash-screen", RequireRole("admin")(http.HandlerFunc(handleUpdateSplashScreen)))
 
 	// Assembly & BOM Hierarchy endpoints
 	mux.HandleFunc("GET /api/machines/{id}/assemblies", handleGetMachineAssemblies)

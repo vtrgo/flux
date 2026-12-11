@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/vtrgo/flux/internal/db"
@@ -122,6 +123,56 @@ func handleUpdateTimezone(w http.ResponseWriter, r *http.Request) {
 
 	// Broadcast SSE event so all connected clients update dynamically
 	BroadcastEvent("timezone_updated", resp)
+
+	respondJSON(w, http.StatusOK, resp)
+}
+
+// handleGetSplashScreen retrieves whether the 3D Flux Capacitor login splash screen is enabled
+func handleGetSplashScreen(w http.ResponseWriter, r *http.Request) {
+	var raw string
+	enabled := true
+
+	err := db.DB.QueryRowContext(r.Context(), `
+		SELECT value FROM system_settings WHERE key = 'splash_screen_enabled'
+	`).Scan(&raw)
+
+	if err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			respondError(w, http.StatusInternalServerError, "Failed to retrieve splash screen setting", err)
+			return
+		}
+	} else if parsed, parseErr := strconv.ParseBool(raw); parseErr == nil {
+		enabled = parsed
+	}
+
+	respondJSON(w, http.StatusOK, models.SplashScreenResponse{Enabled: enabled})
+}
+
+// handleUpdateSplashScreen updates whether the 3D Flux Capacitor login splash screen is enabled (admin only)
+func handleUpdateSplashScreen(w http.ResponseWriter, r *http.Request) {
+	var req models.UpdateSplashScreenRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid request body", err)
+		return
+	}
+
+	val := strconv.FormatBool(req.Enabled)
+	_, err := db.DB.ExecContext(r.Context(), `
+		INSERT INTO system_settings (key, value, updated_at)
+		VALUES ('splash_screen_enabled', $1, CURRENT_TIMESTAMP)
+		ON CONFLICT (key) DO UPDATE
+		SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP
+	`, val)
+
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, "Failed to update splash screen setting", err)
+		return
+	}
+
+	slog.Info("Site-wide splash screen setting updated", "enabled", req.Enabled)
+
+	resp := models.SplashScreenResponse(req)
+	BroadcastEvent("splash_screen_updated", resp)
 
 	respondJSON(w, http.StatusOK, resp)
 }

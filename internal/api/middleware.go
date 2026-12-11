@@ -40,6 +40,7 @@ func isPublicRoute(r *http.Request) bool {
 		case "/api/system/version",
 			"/api/system/timezone",
 			"/api/system/timezones",
+			"/api/system/splash-screen",
 			"/api/sse",
 			"/api/sales_orders",
 			"/api/machines",

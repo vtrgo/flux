@@ -1,5 +1,6 @@
 import { ThemeSelector } from "../../../components/ThemeSelector";
 import { TimezoneSelector } from "../../../components/TimezoneSelector";
+import { SplashScreenToggle } from "../../../components/SplashScreenToggle";
 import Link from 'next/link';
 import styles from "./admin.module.css";
 
@@ -33,6 +34,16 @@ export default function AdminPage() {
         </p>
         <div style={{ padding: '1.25rem', border: '1px solid var(--border-default, #333)', borderRadius: '8px', background: 'rgba(0,0,0,0.2)' }}>
           <TimezoneSelector />
+        </div>
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Login Splash Screen</h2>
+        <p className={styles.cardDescription}>
+          Control whether the 3D Flux Capacitor loading animation is shown prior to user authentication.
+        </p>
+        <div style={{ padding: '1.25rem', border: '1px solid var(--border-default, #333)', borderRadius: '8px', background: 'rgba(0,0,0,0.2)' }}>
+          <SplashScreenToggle />
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../contexts/AuthContext';
+import { fetchApi } from '../../lib/api';
 import { Logo } from '../../components/Logo';
 import { FluxCapacitorSplash } from '../../components/FluxCapacitorSplash';
 import { toast } from 'sonner';
@@ -35,6 +36,27 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [fromPath, setFromPath] = useState('/');
   const [showSplash, setShowSplash] = useState(true);
+  const [splashConfigLoading, setSplashConfigLoading] = useState(true);
+  const [splashEnabled, setSplashEnabled] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetchApi<{ enabled: boolean }>('system/splash-screen')
+      .then((data) => {
+        if (active && typeof data?.enabled === 'boolean') {
+          setSplashEnabled(data.enabled);
+        }
+      })
+      .catch(() => {
+        // Default to enabled if setting cannot be fetched
+      })
+      .finally(() => {
+        if (active) setSplashConfigLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Read "from" query param safely on client
   useEffect(() => {
@@ -81,7 +103,7 @@ export default function LoginPage() {
     }
   };
 
-  if (loading) {
+  if (loading || splashConfigLoading) {
     return (
       <div className={styles.container}>
         <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
@@ -91,7 +113,7 @@ export default function LoginPage() {
     );
   }
 
-  if (!user && showSplash) {
+  if (!user && splashEnabled && showSplash) {
     return <FluxCapacitorSplash onComplete={() => setShowSplash(false)} />;
   }
 

@@ -143,4 +143,79 @@ func TestTimezoneEndpoints(t *testing.T) {
 			t.Fatalf("Failed to restore default timezone: %s", restoreRr.Body.String())
 		}
 	})
+
+	t.Run("Get Splash Screen Setting (Public)", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/system/splash-screen", nil)
+		rr := httptest.NewRecorder()
+		AuthMiddleware(mux).ServeHTTP(rr, req)
+
+		if rr.Code != http.StatusOK {
+			t.Fatalf("Expected 200 OK, got %d: %s", rr.Code, rr.Body.String())
+		}
+
+		var resp models.SplashScreenResponse
+		if err := json.NewDecoder(rr.Body).Decode(&resp); err != nil {
+			t.Fatalf("Failed to decode response: %v", err)
+		}
+		if !resp.Enabled {
+			t.Errorf("Expected default splash screen setting to be enabled (true)")
+		}
+	})
+
+	t.Run("Update Splash Screen Setting - Requires Admin", func(t *testing.T) {
+		body, _ := json.Marshal(models.UpdateSplashScreenRequest{Enabled: false})
+
+		// Unauthenticated -> 401
+		reqUnauth := httptest.NewRequest(http.MethodPut, "/api/system/splash-screen", bytes.NewReader(body))
+		rrUnauth := httptest.NewRecorder()
+		AuthMiddleware(mux).ServeHTTP(rrUnauth, reqUnauth)
+		if rrUnauth.Code != http.StatusUnauthorized {
+			t.Errorf("Expected 401 Unauthorized, got %d", rrUnauth.Code)
+		}
+
+		// Non-admin -> 403
+		reqTech := httptest.NewRequest(http.MethodPut, "/api/system/splash-screen", bytes.NewReader(body))
+		reqTech.AddCookie(createTestRoleCookie(t, "technician"))
+		rrTech := httptest.NewRecorder()
+		AuthMiddleware(mux).ServeHTTP(rrTech, reqTech)
+		if rrTech.Code != http.StatusForbidden {
+			t.Errorf("Expected 403 Forbidden for technician, got %d", rrTech.Code)
+		}
+	})
+
+	t.Run("Update Splash Screen Setting - Admin Success", func(t *testing.T) {
+		adminCookie := createTestRoleCookie(t, "admin")
+		body, _ := json.Marshal(models.UpdateSplashScreenRequest{Enabled: false})
+
+		req := httptest.NewRequest(http.MethodPut, "/api/system/splash-screen", bytes.NewReader(body))
+		req.AddCookie(adminCookie)
+		rr := httptest.NewRecorder()
+		AuthMiddleware(mux).ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("Expected 200 OK for admin update, got %d: %s", rr.Code, rr.Body.String())
+		}
+
+		// Verify GET reflects disabled state
+		getReq := httptest.NewRequest(http.MethodGet, "/api/system/splash-screen", nil)
+		getRr := httptest.NewRecorder()
+		AuthMiddleware(mux).ServeHTTP(getRr, getReq)
+
+		var resp models.SplashScreenResponse
+		if err := json.NewDecoder(getRr.Body).Decode(&resp); err != nil {
+			t.Fatalf("Failed to decode response: %v", err)
+		}
+		if resp.Enabled {
+			t.Errorf("Expected splash screen setting to be false after admin update")
+		}
+
+		// Restore default true
+		restoreBody, _ := json.Marshal(models.UpdateSplashScreenRequest{Enabled: true})
+		restoreReq := httptest.NewRequest(http.MethodPut, "/api/system/splash-screen", bytes.NewReader(restoreBody))
+		restoreReq.AddCookie(adminCookie)
+		restoreRr := httptest.NewRecorder()
+		AuthMiddleware(mux).ServeHTTP(restoreRr, restoreReq)
+		if restoreRr.Code != http.StatusOK {
+			t.Fatalf("Failed to restore default splash screen setting: %s", restoreRr.Body.String())
+		}
+	})
 }
