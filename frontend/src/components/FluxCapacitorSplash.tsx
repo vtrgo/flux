@@ -145,31 +145,31 @@ export function FluxCapacitorSplash({
       const pmremGenerator = new THREE.PMREMGenerator(renderer);
       const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environment = envTexture;
-      scene.environmentIntensity = 0.75;
+      scene.environmentIntensity = 0.55;
 
       // Studio lighting rig (calibrated for Three.js r187 physical lighting)
-      const hemiLight = new THREE.HemisphereLight(0xb8d0ff, 0x1a2236, 1.35);
+      const hemiLight = new THREE.HemisphereLight(0xb8d0ff, 0x1a2236, 1.1);
       scene.add(hemiLight);
 
-      const ambientLight = new THREE.AmbientLight(0x1f2840, 0.9);
+      const ambientLight = new THREE.AmbientLight(0x1f2840, 0.75);
       scene.add(ambientLight);
 
-      const frontLight = new THREE.DirectionalLight(0xffffff, 2.4);
+      const frontLight = new THREE.DirectionalLight(0xffffff, 1.8);
       setLightSpherical(frontLight, 35, 35, 72);
       scene.add(frontLight);
 
-      const rearLight = new THREE.DirectionalLight(0xc2dcff, 1.5);
+      const rearLight = new THREE.DirectionalLight(0xc2dcff, 1.2);
       setLightSpherical(rearLight, 215, 30, 72);
       scene.add(rearLight);
 
       const rimLight = new THREE.DirectionalLight(
         new THREE.Color(DEFAULT_PROFILE.heavyNode),
-        1.8
+        1.4
       );
       setLightSpherical(rimLight, -105, -20, 65);
       scene.add(rimLight);
 
-      const accentSpot = new THREE.SpotLight(0xffffff, 1.2, 220, Math.PI / 4, 0.55, 0);
+      const accentSpot = new THREE.SpotLight(0xffffff, 0.9, 220, Math.PI / 4, 0.55, 0);
       setLightSpherical(accentSpot, 10, 65, 85);
       accentSpot.target.position.set(0, 0, 0);
       scene.add(accentSpot);
@@ -177,9 +177,9 @@ export function FluxCapacitorSplash({
 
       const coreLight = new THREE.PointLight(
         new THREE.Color(DEFAULT_PROFILE.lightColor),
-        3.2,
+        18,
         65,
-        0
+        2
       );
       coreLight.position.set(0, 0, 0);
       scene.add(coreLight);
@@ -188,9 +188,9 @@ export function FluxCapacitorSplash({
       const renderScene = new RenderPass(scene, camera);
       const bloomPass = new UnrealBloomPass(
         new THREE.Vector2(width, height),
-        1.15,
         0.55,
-        0.52
+        0.35,
+        0.85
       );
       const outputPass = new OutputPass();
       composer = new EffectComposer(renderer);
@@ -237,16 +237,16 @@ export function FluxCapacitorSplash({
       const matCore = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
       const matGlassCover = new THREE.MeshPhysicalMaterial({
-        color: 0xe0f7fa,
+        color: 0xcceeff,
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.14,
         roughness: 0.06,
         metalness: 0.1,
         ior: 1.52,
-        reflectivity: 0.95,
+        reflectivity: 0.9,
         clearcoat: 1.0,
         clearcoatRoughness: 0.04,
-        envMapIntensity: 1.6,
+        envMapIntensity: 0.9,
         side: THREE.DoubleSide,
         depthWrite: false,
       });
@@ -431,7 +431,7 @@ export function FluxCapacitorSplash({
         }
 
         const corePulse = 0.88 + 0.22 * Math.sin(time * 6.5);
-        coreLight.intensity = 2.4 + corePulse * 2.2 + spinMidFlare;
+        coreLight.intensity = 16 + corePulse * 8 + spinMidFlare * 4;
 
         composer?.render();
       };
