@@ -14,18 +14,18 @@ export interface FluxCapacitorSplashProps {
   fadeDurationMs?: number;
 }
 
-const FIRE_PROFILE = {
-  heavyNode: '#6E1414',
-  primaryCore: '#E52B20',
-  radiantFlow: '#FF7A00',
-  kineticPulse: '#FFB300',
-  terminalGlow: '#B71C1C',
-  conduitTint: '#FF6E50',
-  lightColor: '#FF3C00',
-  focalCore: '#FFFAF0',
+const DEFAULT_PROFILE = {
+  heavyNode: '#37474F',
+  primaryCore: '#FFD600',
+  radiantFlow: '#FF9100',
+  kineticPulse: '#FF6D00',
+  terminalGlow: '#FFD600',
+  conduitTint: '#80DEEA',
+  lightColor: '#FFD600',
+  focalCore: '#FFFFFF',
 };
 
-const TOTAL_SPIN_RAD = 3 * 2 * Math.PI; // 3 full rotations (1080 deg)
+const TOTAL_SPIN_RAD = 2 * Math.PI; // Single slow rotation (360 deg)
 
 interface PlasmaVoxel {
   x: number;
@@ -68,14 +68,14 @@ function setLightSpherical(
 
 /**
  * Fullscreen 3D Voxel Flux Capacitor loading splash screen.
- * Plays a 3-second dual-axis rotational spin followed by a front-facing
+ * Plays a slow dual-axis rotational spin followed by an extended front-facing
  * settling phase before transitioning into the Flux login screen.
  */
 export function FluxCapacitorSplash({
   onComplete,
-  rotateDurationMs = 3000,
-  settleDurationMs = 1200,
-  fadeDurationMs = 400,
+  rotateDurationMs = 7000,
+  settleDurationMs = 3000,
+  fadeDurationMs = 600,
 }: FluxCapacitorSplashProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const completedRef = useRef(false);
@@ -87,12 +87,6 @@ export function FluxCapacitorSplash({
     completedRef.current = true;
     onComplete();
   }, [onComplete]);
-
-  const handleSkip = useCallback(() => {
-    if (completedRef.current) return;
-    setPhase('fading');
-    window.setTimeout(finishSplash, 200);
-  }, [finishSplash]);
 
   // Sequence timer: 3s spin -> front-facing settling -> fade -> login
   useEffect(() => {
@@ -161,7 +155,7 @@ export function FluxCapacitorSplash({
       scene.add(rearLight);
 
       const rimLight = new THREE.DirectionalLight(
-        new THREE.Color(FIRE_PROFILE.heavyNode),
+        new THREE.Color(DEFAULT_PROFILE.heavyNode),
         0.9
       );
       setLightSpherical(rimLight, -105, -20, 65);
@@ -174,7 +168,7 @@ export function FluxCapacitorSplash({
       scene.add(accentSpot.target);
 
       const coreLight = new THREE.PointLight(
-        new THREE.Color(FIRE_PROFILE.lightColor),
+        new THREE.Color(DEFAULT_PROFILE.lightColor),
         3.2,
         65,
         2
@@ -210,15 +204,15 @@ export function FluxCapacitorSplash({
       });
 
       const matTerminal = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(FIRE_PROFILE.heavyNode),
+        color: new THREE.Color(DEFAULT_PROFILE.heavyNode),
         metalness: 0.65,
         roughness: 0.35,
-        emissive: new THREE.Color(FIRE_PROFILE.terminalGlow),
+        emissive: new THREE.Color(DEFAULT_PROFILE.terminalGlow),
         emissiveIntensity: 0.55,
       });
 
       const matGlassConduit = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(FIRE_PROFILE.conduitTint),
+        color: new THREE.Color(DEFAULT_PROFILE.conduitTint),
         transparent: true,
         opacity: 0.18,
         roughness: 0.05,
@@ -345,11 +339,11 @@ export function FluxCapacitorSplash({
       scene.add(fcGroup);
 
       // Color helpers
-      const colorHeavyNode = new THREE.Color(FIRE_PROFILE.heavyNode);
-      const colorCore = new THREE.Color(FIRE_PROFILE.primaryCore);
-      const colorRadiant = new THREE.Color(FIRE_PROFILE.radiantFlow);
-      const colorKinetic = new THREE.Color(FIRE_PROFILE.kineticPulse);
-      const colorHot = new THREE.Color(FIRE_PROFILE.focalCore);
+      const colorHeavyNode = new THREE.Color(DEFAULT_PROFILE.heavyNode);
+      const colorCore = new THREE.Color(DEFAULT_PROFILE.primaryCore);
+      const colorRadiant = new THREE.Color(DEFAULT_PROFILE.radiantFlow);
+      const colorKinetic = new THREE.Color(DEFAULT_PROFILE.kineticPulse);
+      const colorHot = new THREE.Color(DEFAULT_PROFILE.focalCore);
 
       const dummy = new THREE.Object3D();
       const tempVoxelColor = new THREE.Color();
@@ -480,13 +474,6 @@ export function FluxCapacitorSplash({
       role="status"
       aria-label="vtrFlux Loading Screen"
     >
-      <div className={styles.hudHeader}>
-        <div className={styles.hudTitle}>
-          <span className={styles.vtrPrefix}>vtr</span>
-          <span className={styles.fluxSuffix}>Flux</span>
-        </div>
-      </div>
-
       <div ref={containerRef} className={styles.canvasContainer} />
 
       {webglUnavailable && (
@@ -494,21 +481,6 @@ export function FluxCapacitorSplash({
           <div className={styles.fallbackEmblem} />
         </div>
       )}
-
-      <div className={styles.bottomBar}>
-        <span className={`${styles.statusText} ${phase !== 'spinning' ? styles.statusSettled : ''}`}>
-          {phase === 'spinning'
-            ? 'Initializing Flux Capacitor...'
-            : 'Core Stabilized • Ready for Authentication'}
-        </span>
-        <button
-          type="button"
-          className={styles.skipBtn}
-          onClick={handleSkip}
-        >
-          Skip Intro &rarr;
-        </button>
-      </div>
     </div>
   );
 }
