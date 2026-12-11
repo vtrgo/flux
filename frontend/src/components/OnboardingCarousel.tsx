@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, useMemo } from 'react';
 import { Modal } from './ui/Modal';
 import { useOnboardingTour } from '../hooks/useOnboardingTour';
+import { useAuth } from '../contexts/AuthContext';
 import styles from './OnboardingCarousel.module.css';
 
 interface OnboardingCarouselProps {
@@ -11,14 +12,37 @@ interface OnboardingCarouselProps {
   onSkip?: () => void;
 }
 
+const noop = () => {};
+
+function formatUserDisplayName(firstName?: string, username?: string): string {
+  const raw = (firstName || username || 'User').trim();
+  if (!raw) return 'User';
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
   function OnboardingCarousel({
-    trackId = 'first_run_tour',
+    trackId,
     onComplete,
     onSkip,
   }) {
+    const { user } = useAuth();
+    const isTom = user?.username?.toLowerCase() === 'tom';
+    const effectiveTrackId = trackId || (isTom ? 'tom_first_run_tour' : 'first_run_tour');
+    const storageKey = isTom ? 'vtr_flux_tour_completed_tom' : 'vtr_flux_tour_completed';
+    const displayName = useMemo(
+      () => formatUserDisplayName(user?.first_name, user?.username),
+      [user?.first_name, user?.username]
+    );
+
+    const formatTokens = useCallback(
+      (text?: string) => (text ? text.replace(/\{USER_NAME\}/g, displayName) : text),
+      [displayName]
+    );
+
     const {
       isOpen,
+      hasCompletedBefore,
       trackTitle,
       currentStepIndex,
       totalSteps,
@@ -30,12 +54,15 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
       goToStep,
       skipTour,
       completeTour,
-    } = useOnboardingTour(trackId);
+    } = useOnboardingTour(effectiveTrackId, storageKey);
+
+    const isStrictFirstRun = isTom && !hasCompletedBefore;
 
     const handleSkip = useCallback(() => {
+      if (isStrictFirstRun) return;
       skipTour();
       if (onSkip) onSkip();
-    }, [skipTour, onSkip]);
+    }, [isStrictFirstRun, skipTour, onSkip]);
 
     const handleNext = useCallback(() => {
       if (isLastStep) {
@@ -85,15 +112,17 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
         </div>
 
         <div className={styles.buttonGroup}>
-          <button
-            type="button"
-            className="vtr-btn vtr-btn-secondary"
-            onClick={handleSkip}
-            style={{ fontSize: '0.82rem', padding: '0.35rem 0.8rem', opacity: 0.8 }}
-            data-testid="onboarding-skip-btn"
-          >
-            Skip
-          </button>
+          {!isStrictFirstRun && (
+            <button
+              type="button"
+              className="vtr-btn vtr-btn-secondary"
+              onClick={handleSkip}
+              style={{ fontSize: '0.82rem', padding: '0.35rem 0.8rem', opacity: 0.8 }}
+              data-testid="onboarding-skip-btn"
+            >
+              Skip
+            </button>
+          )}
 
           {!isFirstStep && (
             <button
@@ -120,12 +149,17 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
       </div>
     );
 
+    const resolvedTrackTitle = formatTokens(trackTitle) || trackTitle;
+    const resolvedStepTitle = formatTokens(currentStep.title) || currentStep.title;
+
     return (
       <Modal
         isOpen={isOpen}
-        onClose={handleSkip}
-        title={trackTitle}
-        subtitle={currentStep.title !== trackTitle ? currentStep.title : undefined}
+        onClose={isStrictFirstRun ? noop : handleSkip}
+        dismissible={!isStrictFirstRun}
+        closeOnBackdropClick={!isStrictFirstRun}
+        title={resolvedTrackTitle}
+        subtitle={resolvedStepTitle !== resolvedTrackTitle ? resolvedStepTitle : undefined}
         size="md"
         footer={footer}
       >
@@ -135,15 +169,15 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = React.memo(
           )}
 
           {currentStep.headline && (
-            <div className={styles.headline}>{currentStep.headline}</div>
+            <div className={styles.headline}>{formatTokens(currentStep.headline)}</div>
           )}
 
-          <p className={styles.message}>{currentStep.message}</p>
+          <p className={styles.message}>{formatTokens(currentStep.message)}</p>
 
           {currentStep.action_hint && (
             <div className={styles.hintBox}>
               <span className={styles.hintIcon} role="img" aria-label="Tip">💡</span>
-              <span className={styles.hintText}>{currentStep.action_hint}</span>
+              <span className={styles.hintText}>{formatTokens(currentStep.action_hint)}</span>
             </div>
           )}
         </div>

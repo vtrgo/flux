@@ -3,6 +3,12 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import { OnboardingCarousel } from './OnboardingCarousel';
 
+let mockAuthUser: { username: string; first_name?: string } = { username: 'jdoe', first_name: 'John' };
+
+vi.mock('../contexts/AuthContext', () => ({
+  useAuth: () => ({ user: mockAuthUser }),
+}));
+
 vi.mock('../content/training_script.json', () => ({
   default: {
     version: '1.0',
@@ -43,6 +49,34 @@ vi.mock('../content/training_script.json', () => ({
           },
         ],
       },
+      tom_first_run_tour: {
+        id: 'tom_first_run_tour',
+        title: 'Welcome to vtrFlux, {USER_NAME}',
+        steps: [
+          {
+            id: 'welcome',
+            badge: 'Command Hub',
+            title: 'Welcome to vtrFlux, {USER_NAME}',
+            headline: 'One screen to run VTR Feeder Solutions.',
+            message: 'Bring customer quotes, live test runs, and machine performance together.',
+            action_hint: 'Click Next to see how sales and shop-floor data connect.',
+          },
+          {
+            id: 'step_2',
+            badge: 'Sales & Pipeline',
+            title: 'Turn Quotes Into Proof',
+            headline: 'See open opportunities alongside real feeder performance.',
+            message: 'Check active customer quotes and pull live test-cell results.',
+          },
+          {
+            id: 'step_3',
+            badge: 'Delivery & Time',
+            title: 'Track Build Progress',
+            headline: 'Keep engineering hours and shop-floor milestones aligned.',
+            message: 'Follow active builds from initial test run to final shipment.',
+          },
+        ],
+      },
     },
   },
 }));
@@ -51,6 +85,7 @@ describe('OnboardingCarousel', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
+    mockAuthUser = { username: 'jdoe', first_name: 'John' };
   });
 
   it('renders the first slide on initial open', async () => {
@@ -161,6 +196,49 @@ describe('OnboardingCarousel', () => {
       render(<OnboardingCarousel />);
     });
 
+    expect(screen.queryByTestId('onboarding-slide-content')).not.toBeInTheDocument();
+  });
+
+  it('locks down skip/close and personalizes Card 1 for Tom on first login', async () => {
+    mockAuthUser = { username: 'tom' };
+
+    await act(async () => {
+      render(<OnboardingCarousel />);
+    });
+
+    // Personalized capitalized title & Card 1 content
+    expect(screen.getByText('Welcome to vtrFlux, Tom')).toBeInTheDocument();
+    expect(screen.getByText('Command Hub')).toBeInTheDocument();
+    expect(screen.getByText('One screen to run VTR Feeder Solutions.')).toBeInTheDocument();
+    expect(screen.getByText('1 of 3')).toBeInTheDocument();
+
+    // Skip and close buttons must not exist on Tom's first login
+    expect(screen.queryByTestId('onboarding-skip-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('modal-close-btn')).not.toBeInTheDocument();
+
+    // Escape key and backdrop click must not dismiss
+    await act(async () => {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.click(screen.getByTestId('modal-backdrop'));
+    });
+    expect(screen.getByTestId('onboarding-slide-content')).toBeInTheDocument();
+
+    // Advance through all 3 steps and complete
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('onboarding-next-btn'));
+    });
+    expect(screen.getByText('Turn Quotes Into Proof')).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('onboarding-next-btn'));
+    });
+    expect(screen.getByText('Track Build Progress')).toBeInTheDocument();
+    expect(screen.getByTestId('onboarding-next-btn')).toHaveTextContent('Start Working');
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('onboarding-next-btn'));
+    });
+    expect(localStorage.getItem('vtr_flux_tour_completed_tom')).toBe('true');
     expect(screen.queryByTestId('onboarding-slide-content')).not.toBeInTheDocument();
   });
 });

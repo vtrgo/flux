@@ -12,6 +12,7 @@ export interface ModalProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   closeOnBackdropClick?: boolean;
+  dismissible?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = function Modal({
@@ -23,6 +24,7 @@ export const Modal: React.FC<ModalProps> = function Modal({
   children,
   footer,
   closeOnBackdropClick = true,
+  dismissible = true,
 }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -36,7 +38,9 @@ export const Modal: React.FC<ModalProps> = function Modal({
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onCloseRef.current();
+        if (dismissible) {
+          onCloseRef.current();
+        }
         return;
       }
 
@@ -66,7 +70,7 @@ export const Modal: React.FC<ModalProps> = function Modal({
         }
       }
     },
-    []
+    [dismissible]
   );
 
   useEffect(() => {
@@ -135,7 +139,7 @@ export const Modal: React.FC<ModalProps> = function Modal({
     <div
       className={styles.backdrop}
       onClick={(e) => {
-        if (closeOnBackdropClick && e.target === e.currentTarget) {
+        if (dismissible && closeOnBackdropClick && e.target === e.currentTarget) {
           onClose();
         }
       }}
@@ -157,15 +161,17 @@ export const Modal: React.FC<ModalProps> = function Modal({
             </h2>
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           </div>
-          <button
-            type="button"
-            className={styles.closeButton}
-            onClick={onClose}
-            aria-label="Close modal"
-            data-testid="modal-close-btn"
-          >
-            ×
-          </button>
+          {dismissible && (
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={onClose}
+              aria-label="Close modal"
+              data-testid="modal-close-btn"
+            >
+              ×
+            </button>
+          )}
         </div>
 
         <div className={styles.body}>{children}</div>

@@ -99,3 +99,41 @@ tracks:
           6. Submit the issue. Your department lead will be notified immediately.
         action_hint: "Attach clear photos whenever possible to speed up engineering review."
         target_route: "/quality"
+
+  # -----------------------------------------------------------
+  # Track 3: Custom First-Run Tour for Tom
+  # -----------------------------------------------------------
+  tom_first_run_tour:
+    id: "tom_first_run_tour"
+    title: "Welcome to vtrFlux, {USER_NAME}"
+    description: "Custom onboarding tour for Tom."
+    steps:
+      - id: "welcome"
+        badge: "Command Hub"
+        title: "Welcome to vtrFlux, {USER_NAME}"
+        headline: "One screen to run VTR Feeder Solutions."
+        message: >
+          Bring customer quotes, live test runs, and machine performance together
+          so you can turn sales opportunities into delivered systems without
+          waiting on disconnected updates.
+        action_hint: "Click Next to see how sales and shop-floor data connect."
+
+      - id: "step_2"
+        badge: "Sales & Pipeline"
+        title: "Turn Quotes Into Proof"
+        headline: "See open opportunities alongside real feeder performance."
+        message: >
+          Check active customer quotes and pull live test-cell results during
+          sales conversations so buyers see verified feed rates right away.
+        action_hint: "Use the search filter to match a prospect's part to past runs."
+        target_route: "/"
+
+      - id: "step_3"
+        badge: "Delivery & Time"
+        title: "Track Build Progress"
+        headline: "Keep engineering hours and shop-floor milestones aligned."
+        message: >
+          Follow active builds from initial test run to final shipment in one
+          place, and replay this tour anytime from the top help menu.
+        action_hint: "Open any project row to check current build status."
+        target_route: "/timesheet"

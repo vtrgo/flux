@@ -127,7 +127,7 @@ export function UserMenu() {
 
       <button 
         type="button"
-        onClick={() => openOnboardingTour()}
+        onClick={() => openOnboardingTour(user.username?.toLowerCase() === 'tom' ? 'tom_first_run_tour' : 'first_run_tour')}
         className="vtr-btn vtr-btn-secondary" 
         style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem' }}
         title="Replay Shop Floor Orientation Tour"

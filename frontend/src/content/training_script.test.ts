@@ -36,4 +36,16 @@ describe('training_script.yaml Schema Validation', () => {
       expect(typeof step.message).toBe('string');
     }
   });
+
+  it('contains the tom_first_run_tour track with 3 custom steps', () => {
+    const rawContent = fs.readFileSync(yamlPath, 'utf8');
+    const parsed = parse(rawContent);
+
+    const tomTour = parsed.tracks?.tom_first_run_tour;
+    expect(tomTour).toBeDefined();
+    expect(tomTour.id).toBe('tom_first_run_tour');
+    expect(tomTour.steps).toBeInstanceOf(Array);
+    expect(tomTour.steps).toHaveLength(3);
+    expect(tomTour.steps[0].title).toContain('{USER_NAME}');
+  });
 });

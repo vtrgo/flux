@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { TrainingScript, TrainingStep, TrainingTrack } from '../types/training';
 import rawTrainingData from '../content/training_script.json';
 
-const STORAGE_KEY = 'vtr_flux_tour_completed';
+const DEFAULT_STORAGE_KEY = 'vtr_flux_tour_completed';
 
 const trainingData = rawTrainingData as unknown as TrainingScript;
 
@@ -14,10 +14,14 @@ export function openOnboardingTour(trackId: string = 'first_run_tour') {
   }
 }
 
-export function useOnboardingTour(trackId: string = 'first_run_tour') {
+export function useOnboardingTour(
+  trackId: string = 'first_run_tour',
+  storageKey: string = DEFAULT_STORAGE_KEY
+) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isReady, setIsReady] = useState(false);
+  const [hasCompletedBefore, setHasCompletedBefore] = useState(false);
 
   const track: TrainingTrack | undefined = trainingData.tracks?.[trackId];
   const steps: TrainingStep[] = track?.steps || [];
@@ -27,7 +31,8 @@ export function useOnboardingTour(trackId: string = 'first_run_tour') {
   // On client mount, check localStorage
   useEffect(() => {
     try {
-      const hasCompleted = localStorage.getItem(STORAGE_KEY);
+      const hasCompleted = Boolean(localStorage.getItem(storageKey));
+      setHasCompletedBefore(hasCompleted);
       if (!hasCompleted && totalSteps > 0) {
         setIsOpen(true);
       }
@@ -36,7 +41,7 @@ export function useOnboardingTour(trackId: string = 'first_run_tour') {
     } finally {
       setIsReady(true);
     }
-  }, [totalSteps]);
+  }, [totalSteps, storageKey]);
 
   // Listen for programmatic replay events
   useEffect(() => {
@@ -53,21 +58,23 @@ export function useOnboardingTour(trackId: string = 'first_run_tour') {
 
   const completeTour = useCallback(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, 'true');
+      localStorage.setItem(storageKey, 'true');
     } catch {
       // Ignore storage errors
     }
+    setHasCompletedBefore(true);
     setIsOpen(false);
-  }, []);
+  }, [storageKey]);
 
   const skipTour = useCallback(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, 'true');
+      localStorage.setItem(storageKey, 'true');
     } catch {
       // Ignore storage errors
     }
+    setHasCompletedBefore(true);
     setIsOpen(false);
-  }, []);
+  }, [storageKey]);
 
   const restartTour = useCallback(() => {
     setCurrentStepIndex(0);
@@ -97,6 +104,7 @@ export function useOnboardingTour(trackId: string = 'first_run_tour') {
   return {
     isOpen,
     isReady,
+    hasCompletedBefore,
     trackTitle: track?.title || 'Tour',
     currentStepIndex,
     totalSteps,
