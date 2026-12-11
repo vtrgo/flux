@@ -236,32 +236,6 @@ export function FluxCapacitorSplash({
       const matPlasma = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const matCore = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
-      const matGlassCover = new THREE.MeshPhysicalMaterial({
-        color: 0xcceeff,
-        transparent: true,
-        opacity: 0.14,
-        roughness: 0.06,
-        metalness: 0.1,
-        ior: 1.52,
-        reflectivity: 0.9,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.04,
-        envMapIntensity: 0.9,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-
-      const glassDomeGroup = new THREE.Group();
-      const glassDomeGeoFront = new THREE.SphereGeometry(22.8, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.38);
-      glassDomeGeoFront.rotateX(Math.PI * 0.5);
-      glassDomeGeoFront.translate(0, 0, 1.8);
-      glassDomeGroup.add(new THREE.Mesh(glassDomeGeoFront, matGlassCover));
-
-      const glassDomeGeoBack = new THREE.SphereGeometry(22.8, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.38);
-      glassDomeGeoBack.rotateX(-Math.PI * 0.5);
-      glassDomeGeoBack.translate(0, 0, -1.8);
-      glassDomeGroup.add(new THREE.Mesh(glassDomeGeoBack, matGlassCover));
-
       // Procedural voxelation
       const wallOuterCoords: [number, number, number][] = [];
       const wallInnerCoords: [number, number, number][] = [];
@@ -334,7 +308,6 @@ export function FluxCapacitorSplash({
       }
 
       const fcGroup = new THREE.Group();
-      fcGroup.add(glassDomeGroup);
       fcGroup.add(createInstancedMesh(voxelBoxGeo, matWallOuter, wallOuterCoords));
       fcGroup.add(createInstancedMesh(voxelBoxGeo, matWallInner, wallInnerCoords));
       fcGroup.add(createInstancedMesh(voxelBoxGeo, matTerminal, terminalCoords));
@@ -454,15 +427,12 @@ export function FluxCapacitorSplash({
         window.removeEventListener('resize', handleResize);
         window.cancelAnimationFrame(frameId);
         voxelBoxGeo.dispose();
-        glassDomeGeoFront.dispose();
-        glassDomeGeoBack.dispose();
         matWallOuter.dispose();
         matWallInner.dispose();
         matTerminal.dispose();
         matGlassConduit.dispose();
         matPlasma.dispose();
         matCore.dispose();
-        matGlassCover.dispose();
         envTexture.dispose();
         pmremGenerator.dispose();
         composer?.dispose();
