@@ -46,6 +46,16 @@ func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/sales_orders/{id}/reopen", handleReopenSalesOrder)
 	mux.Handle("DELETE /api/sales_orders/{id}", RequireRole("admin", "manager")(http.HandlerFunc(deleteSalesOrder)))
 
+	// Performance Feeders Quoting Matrix & Quotes
+	mux.Handle("GET /api/sales/performance/pricing", RequireSalesAccess()(http.HandlerFunc(handleGetPerfPricing)))
+	mux.Handle("PUT /api/sales/performance/pricing/{table}", RequireSalesAccess()(http.HandlerFunc(handleUpdatePerfPricingTable)))
+	mux.Handle("POST /api/sales/performance/quotes/calculate", RequireSalesAccess()(http.HandlerFunc(handleCalculatePerfQuote)))
+	mux.Handle("GET /api/sales/performance/quotes", RequireSalesAccess()(http.HandlerFunc(handleListPerfQuotes)))
+	mux.Handle("GET /api/sales/performance/quotes/{id}", RequireSalesAccess()(http.HandlerFunc(handleGetPerfQuoteByID)))
+	mux.Handle("POST /api/sales/performance/quotes", RequireSalesAccess()(http.HandlerFunc(handleCreatePerfQuote)))
+	mux.Handle("PUT /api/sales/performance/quotes/{id}", RequireSalesAccess()(http.HandlerFunc(handleUpdatePerfQuote)))
+	mux.Handle("DELETE /api/sales/performance/quotes/{id}", RequireSalesAccess()(http.HandlerFunc(handleDeletePerfQuote)))
+
 	// Quality endpoints
 	mux.HandleFunc("GET /api/machines/{id}/defects", handleGetMachineDefects)
 	mux.HandleFunc("GET /api/machines/{id}/defects/summary", handleGetMachineDefectsSummary)

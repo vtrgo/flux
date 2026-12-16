@@ -198,3 +198,29 @@ func RequireRole(allowedRoles ...string) func(http.Handler) http.Handler {
 		})
 	}
 }
+
+// RequireSalesAccess restricts access to users with the 'sales' or 'admin' role, or username 'tom'.
+func RequireSalesAccess() func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			user, ok := r.Context().Value(UserContextKey).(*models.User)
+			if !ok || user == nil {
+				respondError(w, http.StatusUnauthorized, "Unauthorized", nil)
+				return
+			}
+
+			authorized := strings.EqualFold(user.Username, "tom")
+			if !authorized && user.Role != nil {
+				role := strings.ToLower(*user.Role)
+				authorized = role == "sales" || role == "admin"
+			}
+
+			if !authorized {
+				respondError(w, http.StatusForbidden, "Forbidden: Sales, Admin, or authorized user privileges required", nil)
+				return
+			}
+
+			next.ServeHTTP(w, r)
+		})
+	}
+}

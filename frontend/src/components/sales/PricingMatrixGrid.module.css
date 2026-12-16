@@ -1,0 +1,125 @@
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.description {
+  margin: 0.2rem 0 0;
+  font-size: 0.825rem;
+  color: var(--text-secondary);
+}
+
+.dirtyActions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dirtyCount {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-amber, #ffb000);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.825rem;
+}
+
+.th {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.keyCell {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  padding: 0.45rem 0.65rem;
+}
+
+.cellInputWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.prefix {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.numInput {
+  width: 84px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 0.3rem 0.45rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: right;
+  outline: none;
+}
+
+.numInput:focus {
+  border-color: var(--vtr-theme-primary);
+}
+
+.numInputDirty {
+  border-color: var(--accent-amber, #ffb000);
+  background: rgba(255, 176, 0, 0.08);
+}
+
+.statusMessage {
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--vtr-theme-primary);
+}
+
+.errorMessage {
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--accent-red, #ff4d4d);
+}

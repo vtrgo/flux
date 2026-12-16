@@ -11,7 +11,7 @@ TARGET_USER="${TARGET_USER:-${SUDO_USER:-$USER}}"
 
 run_psql() {
     # cd to /tmp to prevent "could not change directory" warnings when postgres user tries to access /home
-    (cd /tmp && sudo -u postgres psql -d "$DB_NAME" "$@")
+    (cd /tmp && sudo -u postgres psql --pset=pager=off -d "$DB_NAME" "$@")
 }
 
 echo "== [1/4] Verifying Local PostgreSQL Instance State =="
