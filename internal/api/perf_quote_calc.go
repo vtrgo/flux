@@ -8,6 +8,13 @@ import (
 	"strings"
 )
 
+// PerfCatalogSelection represents a selected catalog item and quantity.
+type PerfCatalogSelection struct {
+	Category string `json:"category"`
+	ItemName string `json:"item_name"`
+	Quantity int    `json:"quantity"`
+}
+
 // PerformanceQuoteConfig holds all user-configurable inputs for a Performance Feeders
 // Stainless Steel Vibratory Bowl quote, mirroring the Configurator worksheet.
 type PerformanceQuoteConfig struct {
@@ -83,6 +90,50 @@ type PerformanceQuoteConfig struct {
 	// Rates
 	ShopHourlyRate float64 `json:"shop_hourly_rate"`
 	MarginDivisor  float64 `json:"margin_divisor"`
+
+	// Extended Equipment: Auxiliary Hoppers & Accessories
+	HopperType        string   `json:"hopper_type"`
+	HopperCapacity    string   `json:"hopper_capacity"`
+	HopperAccessories []string `json:"hopper_accessories"`
+
+	// Extended Equipment: Hoppmann Prefeeders
+	HoppmannModel       string `json:"hoppmann_model"`
+	HoppmannExtension   string `json:"hoppmann_extension"`
+	HoppmannCleatsCover bool   `json:"hoppmann_cleats_cover"`
+	HoppmannBinCover    bool   `json:"hoppmann_bin_cover"`
+
+	// Extended Equipment: PF Vertical Elevators
+	ElevatorCapacity      string `json:"elevator_capacity"`
+	ElevatorLowBin        bool   `json:"elevator_low_bin"`
+	ElevatorLeveling      string `json:"elevator_leveling"`
+	ElevatorPolycarb      bool   `json:"elevator_polycarb"`
+	ElevatorSSBearing     bool   `json:"elevator_ss_bearing"`
+	ElevatorElectroPolish bool   `json:"elevator_electro_polish"`
+
+	// Extended Equipment: Spring Separators
+	SpringSeparatorModel      string `json:"spring_separator_model"`
+	SpringSeparatorController bool   `json:"spring_separator_controller"`
+	SpringSeparatorRisers     bool   `json:"spring_separator_risers"`
+	SpringSeparatorModifyBowl bool   `json:"spring_separator_modify_bowl"`
+
+	// Extended Equipment: Controllers
+	SelectedControllers []string `json:"selected_controllers"`
+
+	// Extended Equipment: Sound Enclosures & Dust Covers
+	EnclosureStyle            string `json:"enclosure_style"`
+	EnclosureSealedFoam       bool   `json:"enclosure_sealed_foam"`
+	EnclosureHingedDustCover  bool   `json:"enclosure_hinged_dust_cover"`
+	EnclosureDiamondPlate     bool   `json:"enclosure_diamond_plate"`
+	EnclosureElevatorAdder    bool   `json:"enclosure_elevator_adder"`
+
+	// Extended Equipment: Common Base Plates
+	CBPStyle          string `json:"cbp_style"`
+	CBPEndStopAdder   bool   `json:"cbp_end_stop_adder"`
+	CBPBlanchardStyle string `json:"cbp_blanchard_style"`
+	CBPISPMCrate      bool   `json:"cbp_ispm_crate"`
+
+	// Extended Equipment: Catalog Items (Packaged Hoppers, Step Feeders, Sensors, Mechanisms, Hardware, Vision)
+	CatalogItems []PerfCatalogSelection `json:"catalog_items"`
 }
 
 // QuoteLineItem represents one category row in the Hours & Price Summary.
@@ -461,6 +512,194 @@ func CalculatePerformanceQuote(matrix map[string][]map[string]any, cfg Performan
 		laborHrs = engHrs + inspHrs + crateHrs
 	}
 	addItem("Engineering, Insp. & Crating", laborHrs, 0)
+
+	// 11. Hoppers, Hoppmann Prefeeders & Vertical Elevators
+	var prefeederMat float64
+	if cfg.HopperType != "" && !strings.EqualFold(cfg.HopperType, "None") && cfg.HopperCapacity != "" {
+		for _, r := range matrix["perf_hopper_pricing"] {
+			if r["category"] == "hopper" && r["item_name"] == cfg.HopperType {
+				prefeederMat += getNum(r, cfg.HopperCapacity)
+				break
+			}
+		}
+	}
+	if len(cfg.HopperAccessories) > 0 && cfg.HopperCapacity != "" {
+		accSet := make(map[string]bool, len(cfg.HopperAccessories))
+		for _, a := range cfg.HopperAccessories {
+			accSet[a] = true
+		}
+		for _, r := range matrix["perf_hopper_pricing"] {
+			if r["category"] == "accessory" {
+				if name, ok := r["item_name"].(string); ok && accSet[name] {
+					prefeederMat += getNum(r, cfg.HopperCapacity)
+				}
+			}
+		}
+	}
+	if hoppRow := findRowByStrKey(matrix["perf_hoppmann_prefeeders"], "model_name", cfg.HoppmannModel); hoppRow != nil {
+		prefeederMat += getNum(hoppRow, "base_price")
+		switch cfg.HoppmannExtension {
+		case `18"`:
+			prefeederMat += getNum(hoppRow, "ext_18_price")
+		case `24"`:
+			prefeederMat += getNum(hoppRow, "ext_24_price")
+		case `36"`:
+			prefeederMat += getNum(hoppRow, "ext_36_price")
+		case `54"`:
+			prefeederMat += getNum(hoppRow, "ext_54_price")
+		}
+		if cfg.HoppmannCleatsCover {
+			prefeederMat += getNum(hoppRow, "cleats_cover_price")
+		}
+		if cfg.HoppmannBinCover {
+			prefeederMat += getNum(hoppRow, "bin_cover_price")
+		}
+	}
+	if elevRow := findRowByStrKey(matrix["perf_vertical_elevators"], "capacity", cfg.ElevatorCapacity); elevRow != nil {
+		prefeederMat += getNum(elevRow, "base_price")
+		if cfg.ElevatorLowBin {
+			prefeederMat += getNum(elevRow, "low_bin_price")
+		}
+		switch cfg.ElevatorLeveling {
+		case "Leveling 1":
+			prefeederMat += getNum(elevRow, "leveling_1_price")
+		case "Leveling 2":
+			prefeederMat += getNum(elevRow, "leveling_2_price")
+		}
+		if cfg.ElevatorPolycarb {
+			prefeederMat += getNum(elevRow, "polycarb_price")
+		}
+		if cfg.ElevatorSSBearing {
+			prefeederMat += getNum(elevRow, "ss_bearing_price")
+		}
+		if cfg.ElevatorElectroPolish {
+			prefeederMat += getNum(elevRow, "electro_polish_price")
+		}
+	}
+	for _, sel := range cfg.CatalogItems {
+		if sel.Quantity <= 0 {
+			continue
+		}
+		if sel.Category == "packaged_hopper" || sel.Category == "step_feeder" {
+			for _, r := range matrix["perf_catalog_items"] {
+				if r["category"] == sel.Category && r["item_name"] == sel.ItemName {
+					prefeederMat += float64(sel.Quantity) * getNum(r, "price")
+					break
+				}
+			}
+		}
+	}
+	addItem("Hoppers & Prefeeders", 0, prefeederMat)
+
+	// 12. Controllers
+	var ctrlMat float64
+	if len(cfg.SelectedControllers) > 0 {
+		for _, sel := range cfg.SelectedControllers {
+			for _, r := range matrix["perf_controllers"] {
+				brand, _ := r["brand"].(string)
+				model, _ := r["model_name"].(string)
+				if sel == brand+"::"+model || sel == model {
+					ctrlMat += getNum(r, "price")
+					break
+				}
+			}
+		}
+	}
+	addItem("Controllers", 0, ctrlMat)
+
+	// 13. Sound Enclosures & Dust Covers
+	var encHrs, encMat float64
+	if encRow := findRowByStrKey(matrix["perf_sound_enclosures"], "bowl_size", cfg.BowlSize); encRow != nil {
+		switch cfg.EnclosureStyle {
+		case "Double Panel":
+			encMat += getNum(encRow, "double_panel_price")
+		case "Standard Foam":
+			encMat += getNum(encRow, "standard_foam_price")
+		}
+		if cfg.EnclosureSealedFoam {
+			encMat += getNum(encRow, "sealed_edge_foam_adder")
+		}
+		if cfg.EnclosureHingedDustCover {
+			encMat += getNum(encRow, "hinged_dust_cover_price")
+		}
+		if cfg.EnclosureDiamondPlate {
+			encHrs += 10
+		}
+		if cfg.EnclosureElevatorAdder {
+			encHrs += 10
+		}
+	}
+	addItem("Sound Enclosures & Dust Covers", encHrs, encMat)
+
+	// 14. Common Base Plates
+	var cbpMat float64
+	if cbpRow := findRowByStrKey(matrix["perf_common_base_plates"], "bowl_size", cfg.BowlSize); cbpRow != nil {
+		switch cfg.CBPStyle {
+		case "Bowl with Gravity Track":
+			cbpMat += getNum(cbpRow, "bowl_gravity_track")
+		case "Bowl with Inline or Hopper":
+			cbpMat += getNum(cbpRow, "bowl_inline_or_hopper")
+		case "Bowl with Inline and Hopper":
+			cbpMat += getNum(cbpRow, "bowl_inline_and_hopper")
+		}
+		if cfg.CBPEndStopAdder {
+			cbpMat += getNum(cbpRow, "end_stop_mechanism_adder")
+		}
+		switch cfg.CBPBlanchardStyle {
+		case "Inline or Hopper":
+			cbpMat += getNum(cbpRow, "blanchard_inline_or_hopper_adder")
+		case "Inline and Hopper":
+			cbpMat += getNum(cbpRow, "blanchard_inline_and_hopper_adder")
+		}
+		if cfg.CBPISPMCrate {
+			cbpMat += getNum(cbpRow, "ispm_crate_est")
+		}
+	}
+	addItem("Common Base Plates", 0, cbpMat)
+
+	// 15. Mechanisms & Spring Separators
+	var mechMat float64
+	if sepRow := findRowByStrKey(matrix["perf_spring_separators"], "model_name", cfg.SpringSeparatorModel); sepRow != nil {
+		mechMat += getNum(sepRow, "tooled_price")
+		if cfg.SpringSeparatorController {
+			mechMat += getNum(sepRow, "controller_price")
+		}
+		if cfg.SpringSeparatorRisers {
+			mechMat += getNum(sepRow, "risers_price")
+		}
+		if cfg.SpringSeparatorModifyBowl {
+			mechMat += getNum(sepRow, "modify_to_bowl_price")
+		}
+	}
+	for _, sel := range cfg.CatalogItems {
+		if sel.Quantity <= 0 || sel.Category != "mechanism" {
+			continue
+		}
+		for _, r := range matrix["perf_catalog_items"] {
+			if r["category"] == "mechanism" && r["item_name"] == sel.ItemName {
+				mechMat += float64(sel.Quantity) * getNum(r, "price")
+				break
+			}
+		}
+	}
+	addItem("Mechanisms & Spring Separators", 0, mechMat)
+
+	// 16. Sensors, Hardware & Vision
+	var hwMat float64
+	for _, sel := range cfg.CatalogItems {
+		if sel.Quantity <= 0 {
+			continue
+		}
+		if sel.Category == "sensor_coil" || sel.Category == "table_hardware" || sel.Category == "vision_system" {
+			for _, r := range matrix["perf_catalog_items"] {
+				if r["category"] == sel.Category && r["item_name"] == sel.ItemName {
+					hwMat += float64(sel.Quantity) * getNum(r, "price")
+					break
+				}
+			}
+		}
+	}
+	addItem("Sensors, Hardware & Vision", 0, hwMat)
 
 	var totalHrs, totalSysCost float64
 	for _, it := range items {

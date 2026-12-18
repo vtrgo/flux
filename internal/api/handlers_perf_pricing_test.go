@@ -103,6 +103,12 @@ func TestPerfPricingAuthAndCRUD(t *testing.T) {
 			if len(data["perf_bowl_base_pricing"]) == 0 {
 				t.Fatalf("expected seeded rows in perf_bowl_base_pricing")
 			}
+			if len(data["perf_hoppmann_prefeeders"]) != 14 {
+				t.Fatalf("expected 14 rows in perf_hoppmann_prefeeders, got %d", len(data["perf_hoppmann_prefeeders"]))
+			}
+			if len(data["perf_controllers"]) == 0 || len(data["perf_catalog_items"]) == 0 {
+				t.Fatalf("expected seeded rows in perf_controllers and perf_catalog_items")
+			}
 		}
 	})
 

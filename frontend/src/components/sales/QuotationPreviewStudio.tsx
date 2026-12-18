@@ -240,6 +240,42 @@ export function getSystemBuildDetails(cfg: PerformanceQuoteConfig): SystemBuildD
     }`,
   });
 
+  if (cfg.hopper_type && cfg.hopper_type !== "None") {
+    const acc = cfg.hopper_accessories?.length ? ` (${cfg.hopper_accessories.join(", ")})` : "";
+    rows.push({ label: "Auxiliary Hopper", value: `${cfg.hopper_type}${acc}` });
+  }
+  if (cfg.hoppmann_model && cfg.hoppmann_model !== "None") {
+    const ext = cfg.hoppmann_extension && cfg.hoppmann_extension !== "None" ? `, ${cfg.hoppmann_extension} Ext` : "";
+    rows.push({ label: "Hoppmann Prefeeder", value: `${cfg.hoppmann_model}${ext}` });
+  }
+  if (cfg.elevator_capacity && cfg.elevator_capacity !== "None") {
+    rows.push({ label: "PF Vertical Elevator", value: cfg.elevator_capacity });
+  }
+  if (cfg.enclosure_style && cfg.enclosure_style !== "None") {
+    rows.push({ label: "Sound Enclosure", value: cfg.enclosure_style });
+  }
+  if (cfg.cbp_style && cfg.cbp_style !== "None") {
+    rows.push({ label: "Common Base Plate", value: cfg.cbp_style });
+  }
+  if (cfg.spring_separator_model && cfg.spring_separator_model !== "None") {
+    rows.push({ label: "Spring Separator", value: cfg.spring_separator_model });
+  }
+  if (cfg.selected_controllers && cfg.selected_controllers.length > 0) {
+    rows.push({
+      label: "Controllers",
+      value: cfg.selected_controllers.map((c) => c.replace("::", " ")).join(", "),
+    });
+  }
+  if (cfg.catalog_items && cfg.catalog_items.length > 0) {
+    const activeCatalog = cfg.catalog_items.filter((i) => i.quantity > 0);
+    if (activeCatalog.length > 0) {
+      rows.push({
+        label: "Equipment & Options",
+        value: activeCatalog.map((i) => `${i.quantity}× ${i.item_name}`).join(", "),
+      });
+    }
+  }
+
   return rows;
 }
 

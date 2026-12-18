@@ -24,6 +24,12 @@ export interface PerfPricingGroup {
   tables: PerfTableDef[];
 }
 
+export interface PerfCatalogSelection {
+  category: string;
+  item_name: string;
+  quantity: number;
+}
+
 export interface PerformanceQuoteConfig {
   bowl_size: string;
   application_tier: string;
@@ -86,6 +92,42 @@ export interface PerformanceQuoteConfig {
 
   shop_hourly_rate: number;
   margin_divisor: number;
+
+  hopper_type?: string;
+  hopper_capacity?: string;
+  hopper_accessories?: string[];
+
+  hoppmann_model?: string;
+  hoppmann_extension?: string;
+  hoppmann_cleats_cover?: boolean;
+  hoppmann_bin_cover?: boolean;
+
+  elevator_capacity?: string;
+  elevator_low_bin?: boolean;
+  elevator_leveling?: string;
+  elevator_polycarb?: boolean;
+  elevator_ss_bearing?: boolean;
+  elevator_electro_polish?: boolean;
+
+  spring_separator_model?: string;
+  spring_separator_controller?: boolean;
+  spring_separator_risers?: boolean;
+  spring_separator_modify_bowl?: boolean;
+
+  selected_controllers?: string[];
+
+  enclosure_style?: string;
+  enclosure_sealed_foam?: boolean;
+  enclosure_hinged_dust_cover?: boolean;
+  enclosure_diamond_plate?: boolean;
+  enclosure_elevator_adder?: boolean;
+
+  cbp_style?: string;
+  cbp_end_stop_adder?: boolean;
+  cbp_blanchard_style?: string;
+  cbp_ispm_crate?: boolean;
+
+  catalog_items?: PerfCatalogSelection[];
 }
 
 export interface QuoteLineItem {
@@ -102,6 +144,42 @@ export interface PerformanceQuoteBreakdown {
   quote_price: number;
   shop_hourly_rate: number;
   margin_divisor: number;
+
+  hopper_type?: string;
+  hopper_capacity?: string;
+  hopper_accessories?: string[];
+
+  hoppmann_model?: string;
+  hoppmann_extension?: string;
+  hoppmann_cleats_cover?: boolean;
+  hoppmann_bin_cover?: boolean;
+
+  elevator_capacity?: string;
+  elevator_low_bin?: boolean;
+  elevator_leveling?: string;
+  elevator_polycarb?: boolean;
+  elevator_ss_bearing?: boolean;
+  elevator_electro_polish?: boolean;
+
+  spring_separator_model?: string;
+  spring_separator_controller?: boolean;
+  spring_separator_risers?: boolean;
+  spring_separator_modify_bowl?: boolean;
+
+  selected_controllers?: string[];
+
+  enclosure_style?: string;
+  enclosure_sealed_foam?: boolean;
+  enclosure_hinged_dust_cover?: boolean;
+  enclosure_diamond_plate?: boolean;
+  enclosure_elevator_adder?: boolean;
+
+  cbp_style?: string;
+  cbp_end_stop_adder?: boolean;
+  cbp_blanchard_style?: string;
+  cbp_ispm_crate?: boolean;
+
+  catalog_items?: PerfCatalogSelection[];
 }
 
 export interface QuoteDocumentFields {

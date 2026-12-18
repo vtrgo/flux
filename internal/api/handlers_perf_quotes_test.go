@@ -262,4 +262,60 @@ func TestPerfQuoteSpreadsheetParityAndCRUD(t *testing.T) {
 			t.Fatalf("expected rolled-up quote_price %v, got %v", expectedTotal, created.QuotePrice)
 		}
 	})
+
+	t.Run("Extended equipment tables calculation (Hoppmann, Controllers, Enclosures, CBPs, Catalog)", func(t *testing.T) {
+		matrix, err := loadPerfPricingMatrix(context.Background())
+		if err != nil {
+			t.Fatalf("failed to load matrix: %v", err)
+		}
+
+		cfg := PerformanceQuoteConfig{
+			BowlSize:                `24"`,
+			ApplicationTier:         "Standard",
+			SystemScope:             "System",
+			HoppmannModel:           "EP-04 (4 cu ft)",
+			HoppmannExtension:       `18"`,
+			SelectedControllers:     []string{"PFI::PFN-3.1", "REO UL::MFS-368"},
+			EnclosureStyle:          "Standard Foam",
+			EnclosureDiamondPlate:   true,
+			CBPStyle:                "Bowl with Inline and Hopper",
+			SpringSeparatorModel:    "Model PSS-6 (Steel drum, constant speed 110V)",
+			CatalogItems: []PerfCatalogSelection{
+				{Category: "vision_system", ItemName: "Keyence IV 4", Quantity: 1},
+				{Category: "table_hardware", ItemName: "Legs, each", Quantity: 4},
+			},
+			ShopHourlyRate: 115,
+			MarginDivisor:  0.74,
+		}
+
+		res, err := CalculatePerformanceQuote(matrix, cfg)
+		if err != nil {
+			t.Fatalf("CalculatePerformanceQuote failed: %v", err)
+		}
+
+		byCat := map[string]QuoteLineItem{}
+		for _, it := range res.LineItems {
+			byCat[it.Category] = it
+		}
+		// Hoppmann EP-04 base (11350) + 18" ext (12150) = 23500
+		if byCat["Hoppers & Prefeeders"].MaterialCost != 23500 {
+			t.Fatalf("expected Hoppers & Prefeeders 23500, got %v", byCat["Hoppers & Prefeeders"].MaterialCost)
+		}
+		// PFI::PFN-3.1 (1375) + REO UL::MFS-368 (2650) = 4025
+		if byCat["Controllers"].MaterialCost != 4025 {
+			t.Fatalf("expected Controllers 4025, got %v", byCat["Controllers"].MaterialCost)
+		}
+		// 24" Standard Foam (4350) + Diamond Plate (10 hrs * 115 = 1150) = 5500
+		if byCat["Sound Enclosures & Dust Covers"].TotalCost != 5500 {
+			t.Fatalf("expected Sound Enclosures 5500, got %v", byCat["Sound Enclosures & Dust Covers"].TotalCost)
+		}
+		// 24" Bowl with Inline and Hopper = 2800
+		if byCat["Common Base Plates"].MaterialCost != 2800 {
+			t.Fatalf("expected Common Base Plates 2800, got %v", byCat["Common Base Plates"].MaterialCost)
+		}
+		// Keyence IV 4 (11700) + 4 * Legs (4 * 125 = 500) = 12200
+		if byCat["Sensors, Hardware & Vision"].MaterialCost != 12200 {
+			t.Fatalf("expected Sensors, Hardware & Vision 12200, got %v", byCat["Sensors, Hardware & Vision"].MaterialCost)
+		}
+	})
 }

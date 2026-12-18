@@ -14,11 +14,12 @@ import (
 )
 
 type perfTableSpec struct {
-	tableName  string
-	keyColumns []string
-	valueCols  []string
-	orderBy    string
-	keyIsInt   bool
+	tableName    string
+	keyColumns   []string
+	readOnlyCols []string
+	valueCols    []string
+	orderBy      string
+	keyIsInt     bool
 }
 
 var perfTableRegistry = map[string]perfTableSpec{
@@ -161,10 +162,91 @@ var perfTableRegistry = map[string]perfTableSpec{
 		},
 		orderBy: "sort_order ASC, category ASC, item_name ASC",
 	},
+	"perf_hoppmann_prefeeders": {
+		tableName:  "perf_hoppmann_prefeeders",
+		keyColumns: []string{"model_name"},
+		valueCols: []string{
+			"base_price",
+			"ext_18_price",
+			"ext_24_price",
+			"ext_36_price",
+			"ext_54_price",
+			"cleats_cover_price",
+			"bin_cover_price",
+		},
+		orderBy: "sort_order ASC, model_name ASC",
+	},
+	"perf_vertical_elevators": {
+		tableName:  "perf_vertical_elevators",
+		keyColumns: []string{"capacity"},
+		valueCols: []string{
+			"base_price",
+			"low_bin_price",
+			"leveling_1_price",
+			"leveling_2_price",
+			"polycarb_price",
+			"ss_bearing_price",
+			"electro_polish_price",
+		},
+		orderBy: "sort_order ASC, capacity ASC",
+	},
+	"perf_spring_separators": {
+		tableName:  "perf_spring_separators",
+		keyColumns: []string{"model_name"},
+		valueCols: []string{
+			"tooled_price",
+			"controller_price",
+			"risers_price",
+			"modify_to_bowl_price",
+		},
+		orderBy: "sort_order ASC, model_name ASC",
+	},
+	"perf_controllers": {
+		tableName:    "perf_controllers",
+		keyColumns:   []string{"brand", "model_name"},
+		readOnlyCols: []string{"voltage_or_type", "description"},
+		valueCols:    []string{"price"},
+		orderBy:      "sort_order ASC, brand ASC, model_name ASC",
+	},
+	"perf_sound_enclosures": {
+		tableName:  "perf_sound_enclosures",
+		keyColumns: []string{"bowl_size"},
+		valueCols: []string{
+			"double_panel_price",
+			"standard_foam_price",
+			"sealed_edge_foam_adder",
+			"hinged_dust_cover_price",
+		},
+		orderBy: "sort_order ASC, bowl_size ASC",
+	},
+	"perf_common_base_plates": {
+		tableName:  "perf_common_base_plates",
+		keyColumns: []string{"bowl_size"},
+		valueCols: []string{
+			"bowl_gravity_track",
+			"bowl_inline_or_hopper",
+			"bowl_inline_and_hopper",
+			"end_stop_mechanism_adder",
+			"blanchard_inline_or_hopper_adder",
+			"blanchard_inline_and_hopper_adder",
+			"ispm_crate_est",
+		},
+		orderBy: "sort_order ASC, bowl_size ASC",
+	},
+	"perf_catalog_items": {
+		tableName:    "perf_catalog_items",
+		keyColumns:   []string{"category", "item_name"},
+		readOnlyCols: []string{"price_type", "notes"},
+		valueCols:    []string{"price"},
+		orderBy:      "sort_order ASC, category ASC, item_name ASC",
+	},
 }
 
 func queryPerfTable(ctx context.Context, spec perfTableSpec) ([]map[string]any, error) {
-	allCols := append(append([]string{}, spec.keyColumns...), spec.valueCols...)
+	allCols := make([]string, 0, len(spec.keyColumns)+len(spec.readOnlyCols)+len(spec.valueCols))
+	allCols = append(allCols, spec.keyColumns...)
+	allCols = append(allCols, spec.readOnlyCols...)
+	allCols = append(allCols, spec.valueCols...)
 	query := fmt.Sprintf("SELECT %s FROM %s ORDER BY %s", strings.Join(allCols, ", "), spec.tableName, spec.orderBy)
 
 	rows, err := db.DB.QueryContext(ctx, query)
@@ -175,12 +257,14 @@ func queryPerfTable(ctx context.Context, spec perfTableSpec) ([]map[string]any, 
 
 	results := []map[string]any{}
 	numKeys := len(spec.keyColumns)
+	numReadOnly := len(spec.readOnlyCols)
 	numVals := len(spec.valueCols)
 
 	for rows.Next() {
 		scanTargets := make([]any, len(allCols))
 		intKeys := make([]int, numKeys)
 		strKeys := make([]string, numKeys)
+		readOnlyStrs := make([]string, numReadOnly)
 		floatVals := make([]float64, numVals)
 
 		for i := 0; i < numKeys; i++ {
@@ -190,8 +274,11 @@ func queryPerfTable(ctx context.Context, spec perfTableSpec) ([]map[string]any, 
 				scanTargets[i] = &strKeys[i]
 			}
 		}
+		for i := 0; i < numReadOnly; i++ {
+			scanTargets[numKeys+i] = &readOnlyStrs[i]
+		}
 		for i := 0; i < numVals; i++ {
-			scanTargets[numKeys+i] = &floatVals[i]
+			scanTargets[numKeys+numReadOnly+i] = &floatVals[i]
 		}
 
 		if err := rows.Scan(scanTargets...); err != nil {
@@ -205,6 +292,9 @@ func queryPerfTable(ctx context.Context, spec perfTableSpec) ([]map[string]any, 
 			} else {
 				rowMap[col] = strKeys[i]
 			}
+		}
+		for i, col := range spec.readOnlyCols {
+			rowMap[col] = readOnlyStrs[i]
 		}
 		for i, col := range spec.valueCols {
 			rowMap[col] = floatVals[i]

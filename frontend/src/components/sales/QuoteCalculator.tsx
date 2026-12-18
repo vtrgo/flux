@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import styles from "./QuoteCalculator.module.css";
 import {
   PerfPricingMatrix,
@@ -10,6 +10,8 @@ import {
   SavedPerfQuoteSystem,
 } from "../../types";
 import { SavePerfQuotePayload } from "../../hooks/usePerfQuotes";
+import { ExtendedEquipmentSections } from "./ExtendedEquipmentSections";
+import { Modal } from "../ui/Modal";
 
 export const DEFAULT_QUOTE_CONFIG: PerformanceQuoteConfig = {
   bowl_size: '24"',
@@ -132,33 +134,56 @@ export function QuoteCalculator({
   const [systems, setSystems] = useState<SavedPerfQuoteSystem[]>([]);
   const [editingSystemIndex, setEditingSystemIndex] = useState<number | null>(null);
   const [config, setConfig] = useState<PerformanceQuoteConfig>(DEFAULT_QUOTE_CONFIG);
+  const loadedQuoteIdRef = useRef<string | null>(null);
+  const editingSystemIndexRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    editingSystemIndexRef.current = editingSystemIndex;
+  }, [editingSystemIndex]);
 
   const [breakdown, setBreakdown] = useState<PerformanceQuoteBreakdown | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [isBreakdownModalOpen, setIsBreakdownModalOpen] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
 
   useEffect(() => {
-    if (editingQuote) {
-      setCustomerName(editingQuote.customer_name);
-      setProjectName(editingQuote.project_name || "");
-      setContactName(editingQuote.contact_name || "");
-      setStatus(editingQuote.status || "draft");
-      setNotes(editingQuote.notes || "");
+    if (!editingQuote) {
+      loadedQuoteIdRef.current = null;
+      return;
+    }
+
+    const isSameQuote = loadedQuoteIdRef.current === editingQuote.id;
+    loadedQuoteIdRef.current = editingQuote.id;
+
+    setCustomerName(editingQuote.customer_name);
+    setProjectName(editingQuote.project_name || "");
+    setContactName(editingQuote.contact_name || "");
+    setStatus(editingQuote.status || "draft");
+    setNotes(editingQuote.notes || "");
+
+    const loadedSystems = editingQuote.systems || [];
+    setSystems(loadedSystems);
+
+    if (loadedSystems.length > 0) {
+      const targetIdx =
+        isSameQuote && editingSystemIndexRef.current !== null
+          ? Math.min(editingSystemIndexRef.current, loadedSystems.length - 1)
+          : 0;
+      const activeSys = loadedSystems[targetIdx];
+      setConfig({ ...DEFAULT_QUOTE_CONFIG, ...activeSys.config });
+      setSystemName(activeSys.system_name);
+      setSystemQty(activeSys.quantity);
+      setEditingSystemIndex(targetIdx);
+    } else {
       setConfig({ ...DEFAULT_QUOTE_CONFIG, ...editingQuote.config });
-      const loadedSystems = editingQuote.systems || [];
-      setSystems(loadedSystems);
-      if (loadedSystems.length > 0) {
-        setSystemName(loadedSystems[0].system_name);
-        setSystemQty(loadedSystems[0].quantity);
-        setEditingSystemIndex(0);
-      } else {
-        setSystemName("");
-        setSystemQty(1);
-        setEditingSystemIndex(null);
-      }
+      setSystemName("");
+      setSystemQty(1);
+      setEditingSystemIndex(null);
+    }
+    if (!isSameQuote) {
       setFeedback(null);
     }
   }, [editingQuote]);
@@ -341,6 +366,10 @@ export function QuoteCalculator({
 
   const quoteGrandTotal = effectiveSystems.reduce((sum, s) => sum + s.line_total_price, 0);
 
+  const nonZeroLineItems = (breakdown?.line_items || []).filter(
+    (it) => it.total_cost > 0 || it.hours > 0
+  );
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim()) {
@@ -380,11 +409,6 @@ export function QuoteCalculator({
       setSaving(false);
     }
   };
-
-  const nonZeroLineItems = useMemo(
-    () => (breakdown?.line_items || []).filter((it) => it.total_cost > 0 || it.hours > 0),
-    [breakdown]
-  );
 
   return (
     <form onSubmit={handleSave} className={styles.layout}>
@@ -465,11 +489,40 @@ export function QuoteCalculator({
 
         {/* Standard Basic */}
         <section className={styles.sectionCard}>
-          <h2 className={styles.sectionTitle}>
-            {editingSystemIndex !== null
-              ? `Editing System #${editingSystemIndex + 1}`
-              : "Configure Feeder System"}
-          </h2>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "0.75rem",
+              flexWrap: "wrap",
+              marginBottom: "1rem",
+            }}
+          >
+            <h2 className={styles.sectionTitle} style={{ margin: 0 }}>
+              {editingSystemIndex !== null
+                ? `Editing System #${editingSystemIndex + 1}`
+                : "Configure Feeder System"}
+            </h2>
+            <span
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                padding: "0.25rem 0.65rem",
+                borderRadius: "4px",
+                border: "1px solid var(--vtr-theme-primary)",
+                background: "rgba(245, 166, 35, 0.12)",
+                color: "var(--vtr-theme-primary)",
+              }}
+            >
+              {editingSystemIndex !== null
+                ? `ACTIVE: SYSTEM #${editingSystemIndex + 1}${systemName ? ` — ${systemName}` : ""}`
+                : systems.length > 0
+                ? `NEW SYSTEM #${systems.length + 1}`
+                : "ACTIVE: SYSTEM #1"}
+            </span>
+          </div>
           <div className={styles.grid} style={{ marginBottom: "1rem" }}>
             <div className={styles.field}>
               <label htmlFor="cfg-system-name" className={styles.label}>
@@ -953,6 +1006,12 @@ export function QuoteCalculator({
         </section>
 
         {/* Center Drive Conveyors & Rates */}
+        <ExtendedEquipmentSections
+          matrix={matrix}
+          config={config}
+          updateField={updateField}
+        />
+
         <section className={styles.sectionCard}>
           <h2 className={styles.sectionTitle}>Center Drive Conveyor &amp; Rates</h2>
           <div className={styles.grid}>
@@ -1097,25 +1156,256 @@ export function QuoteCalculator({
         </section>
       </div>
 
-      {/* Right Summary Panel */}
+      {/* Right Summary Panel (Totals, Subsystems & Actions) */}
       <aside className={styles.summaryPanel}>
-        <h2 className={styles.summaryTitle}>Hours &amp; Price Summary</h2>
+        <div className={styles.summaryPinnedTop}>
+          <h2 className={styles.summaryTitle}>Quote Summary</h2>
 
-        {breakdown ? (
-          <>
+          {breakdown ? (
+            <div className={styles.totalsBox}>
+              <div className={styles.totalRow}>
+                <span>Current System ({breakdown.total_hours} hrs)</span>
+                <strong style={{ fontFamily: "var(--font-mono)" }}>
+                  {formatMoney(breakdown.quote_price)}
+                </strong>
+              </div>
+              <div className={styles.quotePriceRow}>
+                <span>
+                  Quote Total ({effectiveSystems.length}{" "}
+                  {effectiveSystems.length === 1 ? "System" : "Systems"})
+                </span>
+                <span>{formatMoney(quoteGrandTotal)}</span>
+              </div>
+            </div>
+          ) : (
+            <div style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>
+              {calculating ? "Calculating..." : "Waiting for calculation..."}
+            </div>
+          )}
+
+          {breakdown && effectiveSystems.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+              <div className={styles.label}>
+                Systems in This Quote ({effectiveSystems.length})
+              </div>
+              <div className={styles.systemsPinnedList}>
+                {effectiveSystems.map((sys, idx) => {
+                  const isActive =
+                    editingSystemIndex === idx || (systems.length === 0 && idx === 0);
+                  return (
+                    <div
+                      key={`${sys.system_name}-${idx}`}
+                      style={{
+                        background: isActive ? "rgba(245, 166, 35, 0.1)" : "var(--bg-primary)",
+                        border: isActive
+                          ? "1px solid var(--vtr-theme-primary)"
+                          : "1px solid var(--border-color)",
+                        borderLeft: isActive
+                          ? "4px solid var(--vtr-theme-primary)"
+                          : "1px solid var(--border-color)",
+                        borderRadius: "4px",
+                        padding: "0.45rem 0.6rem",
+                        fontSize: "0.78rem",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                      }}
+                    >
+                      <div>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.45rem",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <strong>
+                            {idx + 1}. {sys.system_name}
+                          </strong>
+                          {isActive && (
+                            <span
+                              style={{
+                                fontFamily: "var(--font-mono)",
+                                fontSize: "0.68rem",
+                                fontWeight: 700,
+                                color: "var(--vtr-theme-primary)",
+                              }}
+                            >
+                              &larr; Active
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          style={{
+                            color: "var(--text-secondary)",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.7rem",
+                          }}
+                        >
+                          Qty {sys.quantity} &times; {formatMoney(sys.unit_quote_price)} ={" "}
+                          {formatMoney(sys.line_total_price)}
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", gap: "0.35rem" }}>
+                        {systems.length > 0 && (
+                          <>
+                            <button
+                              type="button"
+                              className="vtr-btn vtr-btn-secondary"
+                              style={{ padding: "0.2rem 0.45rem", fontSize: "0.72rem" }}
+                              onClick={() => handleSelectSystemForEdit(idx)}
+                            >
+                              {isActive ? "Editing" : "Edit"}
+                            </button>
+                            <button
+                              type="button"
+                              className="vtr-btn vtr-btn-secondary"
+                              style={{
+                                padding: "0.2rem 0.45rem",
+                                fontSize: "0.72rem",
+                                color: "var(--accent-red)",
+                                borderColor: "var(--accent-red)",
+                              }}
+                              onClick={() => handleRemoveSystem(idx)}
+                            >
+                              &times;
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.summaryPinnedBottom}>
+          {feedback && (
+            <div
+              role={feedback.type === "error" ? "alert" : "status"}
+              style={{
+                fontSize: "0.82rem",
+                fontFamily: "var(--font-mono)",
+                color:
+                  feedback.type === "error"
+                    ? "var(--accent-red, #ff4d4d)"
+                    : "var(--vtr-theme-primary)",
+              }}
+            >
+              {feedback.text}
+            </div>
+          )}
+
+          <div className={styles.actions}>
+            {breakdown && (
+              <>
+                <button
+                  type="button"
+                  className="vtr-btn vtr-btn-secondary"
+                  onClick={() => setIsBreakdownModalOpen(true)}
+                >
+                  View Cost Breakdown
+                </button>
+                <button
+                  type="button"
+                  className="vtr-btn vtr-btn-secondary"
+                  onClick={handleAddNewSystem}
+                >
+                  + Add System to Quote
+                </button>
+              </>
+            )}
+            <button type="submit" className="vtr-btn" disabled={saving}>
+              {saving ? "Saving..." : editingQuote ? "Update Saved Quote" : "Save Quote"}
+            </button>
+            <button
+              type="button"
+              className="vtr-btn vtr-btn-secondary"
+              disabled={!breakdown}
+              onClick={() => {
+                if (!breakdown) return;
+                onOpenQuotationStudio({
+                  quoteNumber: editingQuote?.quote_number,
+                  customerName: customerName || "Customer",
+                  projectName,
+                  contactName,
+                  status,
+                  notes,
+                  config,
+                  breakdown,
+                  systems: effectiveSystems,
+                });
+              }}
+            >
+              Build Formal Quotation
+            </button>
+            <div className={styles.actionRow}>
+              <button
+                type="button"
+                className="vtr-btn vtr-btn-secondary"
+                style={{ flex: 1 }}
+                disabled={!breakdown}
+                onClick={() => {
+                  if (!breakdown) return;
+                  onPrintBreakdown({
+                    quoteNumber: editingQuote?.quote_number,
+                    customerName: customerName || "Customer",
+                    projectName,
+                    contactName,
+                    notes,
+                    breakdown,
+                  });
+                }}
+              >
+                Print Quote
+              </button>
+              <button
+                type="button"
+                className="vtr-btn vtr-btn-secondary"
+                style={{ flex: 1 }}
+                onClick={handleReset}
+              >
+                {editingQuote ? "New Quote" : "Reset"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <Modal
+        isOpen={isBreakdownModalOpen && Boolean(breakdown)}
+        onClose={() => setIsBreakdownModalOpen(false)}
+        title="System Cost & Hours Breakdown"
+        subtitle={
+          editingSystemIndex !== null
+            ? `System #${editingSystemIndex + 1}${systemName ? ` — ${systemName}` : ""}`
+            : systemName || "Current System Configuration"
+        }
+        size="md"
+      >
+        {breakdown && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <table className={styles.summaryTable}>
               <thead>
                 <tr>
                   <th>Category</th>
                   <th className={styles.numCell}>Hrs</th>
-                  <th className={styles.numCell}>Cost</th>
+                  <th className={styles.numCell}>Material</th>
+                  <th className={styles.numCell}>Total Cost</th>
                 </tr>
               </thead>
               <tbody>
                 {nonZeroLineItems.length === 0 ? (
                   <tr>
-                    <td colSpan={3} style={{ color: "var(--text-secondary)", padding: "0.75rem 0" }}>
-                      Select options to calculate quote.
+                    <td
+                      colSpan={4}
+                      style={{ color: "var(--text-secondary)", padding: "0.75rem 0" }}
+                    >
+                      No options selected yet.
                     </td>
                   </tr>
                 ) : (
@@ -1123,7 +1413,10 @@ export function QuoteCalculator({
                     <tr key={item.category}>
                       <td>{item.category}</td>
                       <td className={styles.numCell}>{item.hours}</td>
-                      <td className={styles.numCell}>{formatMoney(item.total_cost)}</td>
+                      <td className={styles.numCell}>{formatMoney(item.material_cost)}</td>
+                      <td className={styles.numCell}>
+                        <strong>{formatMoney(item.total_cost)}</strong>
+                      </td>
                     </tr>
                   ))
                 )}
@@ -1132,186 +1425,35 @@ export function QuoteCalculator({
 
             <div className={styles.totalsBox}>
               <div className={styles.totalRow}>
-                <span>Current System Hours</span>
-                <strong style={{ fontFamily: "var(--font-mono)" }}>{breakdown.total_hours} hrs</strong>
+                <span>Total Hours (@ ${breakdown.shop_hourly_rate}/hr)</span>
+                <strong style={{ fontFamily: "var(--font-mono)" }}>
+                  {breakdown.total_hours} hrs
+                </strong>
               </div>
               <div className={styles.totalRow}>
-                <span>Current System Cost</span>
+                <span>Total System Cost</span>
                 <strong style={{ fontFamily: "var(--font-mono)" }}>
                   {formatMoney(breakdown.total_system_cost)}
                 </strong>
               </div>
-              <div className={styles.totalRow}>
-                <span>Current Unit Price</span>
-                <strong style={{ fontFamily: "var(--font-mono)" }}>
-                  {formatMoney(breakdown.quote_price)}
-                </strong>
-              </div>
               <div className={styles.quotePriceRow}>
-                <span>Quote Total ({effectiveSystems.length} {effectiveSystems.length === 1 ? "System" : "Systems"})</span>
-                <span>{formatMoney(quoteGrandTotal)}</span>
+                <span>Unit Quote Price (÷ {breakdown.margin_divisor})</span>
+                <span>{formatMoney(breakdown.quote_price)}</span>
               </div>
             </div>
 
-            <div className={styles.actionRow}>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <button
                 type="button"
                 className="vtr-btn vtr-btn-secondary"
-                style={{ flex: 1 }}
-                onClick={handleAddNewSystem}
+                onClick={() => setIsBreakdownModalOpen(false)}
               >
-                + Add System to Quote
+                Close (Esc)
               </button>
             </div>
-
-            {effectiveSystems.length > 0 && (
-              <div
-                style={{
-                  borderTop: "1px solid var(--border-color)",
-                  paddingTop: "0.75rem",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.5rem",
-                }}
-              >
-                <div className={styles.label}>Systems in This Quote ({effectiveSystems.length})</div>
-                {effectiveSystems.map((sys, idx) => (
-                  <div
-                    key={`${sys.system_name}-${idx}`}
-                    style={{
-                      background: "var(--bg-primary)",
-                      border:
-                        editingSystemIndex === idx || (systems.length === 0 && idx === 0)
-                          ? "1px solid var(--vtr-theme-primary)"
-                          : "1px solid var(--border-color)",
-                      borderRadius: "4px",
-                      padding: "0.5rem 0.65rem",
-                      fontSize: "0.8rem",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                    }}
-                  >
-                    <div>
-                      <strong>
-                        {idx + 1}. {sys.system_name}
-                      </strong>
-                      <div style={{ color: "var(--text-secondary)", fontFamily: "var(--font-mono)", fontSize: "0.72rem" }}>
-                        Qty {sys.quantity} × {formatMoney(sys.unit_quote_price)} ={" "}
-                        {formatMoney(sys.line_total_price)}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: "0.35rem" }}>
-                      {systems.length > 0 && (
-                        <>
-                          <button
-                            type="button"
-                            className="vtr-btn vtr-btn-secondary"
-                            style={{ padding: "0.2rem 0.45rem", fontSize: "0.72rem" }}
-                            onClick={() => handleSelectSystemForEdit(idx)}
-                          >
-                            {editingSystemIndex === idx ? "Editing" : "Edit"}
-                          </button>
-                          <button
-                            type="button"
-                            className="vtr-btn vtr-btn-secondary"
-                            style={{
-                              padding: "0.2rem 0.45rem",
-                              fontSize: "0.72rem",
-                              color: "var(--accent-red)",
-                              borderColor: "var(--accent-red)",
-                            }}
-                            onClick={() => handleRemoveSystem(idx)}
-                          >
-                            ×
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        ) : (
-          <div style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>
-            {calculating ? "Calculating..." : "Waiting for calculation..."}
           </div>
         )}
-
-        {feedback && (
-          <div
-            role={feedback.type === "error" ? "alert" : "status"}
-            style={{
-              fontSize: "0.82rem",
-              fontFamily: "var(--font-mono)",
-              color:
-                feedback.type === "error"
-                  ? "var(--accent-red, #ff4d4d)"
-                  : "var(--vtr-theme-primary)",
-            }}
-          >
-            {feedback.text}
-          </div>
-        )}
-
-        <div className={styles.actions}>
-          <button type="submit" className="vtr-btn" disabled={saving}>
-            {saving ? "Saving..." : editingQuote ? "Update Saved Quote" : "Save Quote"}
-          </button>
-          <button
-            type="button"
-            className="vtr-btn vtr-btn-secondary"
-            disabled={!breakdown}
-            onClick={() => {
-              if (!breakdown) return;
-              onOpenQuotationStudio({
-                quoteNumber: editingQuote?.quote_number,
-                customerName: customerName || "Customer",
-                projectName,
-                contactName,
-                status,
-                notes,
-                config,
-                breakdown,
-                systems: effectiveSystems,
-              });
-            }}
-          >
-            Build Formal Quotation
-          </button>
-          <div className={styles.actionRow}>
-            <button
-              type="button"
-              className="vtr-btn vtr-btn-secondary"
-              style={{ flex: 1 }}
-              disabled={!breakdown}
-              onClick={() => {
-                if (!breakdown) return;
-                onPrintBreakdown({
-                  quoteNumber: editingQuote?.quote_number,
-                  customerName: customerName || "Customer",
-                  projectName,
-                  contactName,
-                  notes,
-                  breakdown,
-                });
-              }}
-            >
-              Print Quote
-            </button>
-            <button
-              type="button"
-              className="vtr-btn vtr-btn-secondary"
-              style={{ flex: 1 }}
-              onClick={handleReset}
-            >
-              {editingQuote ? "New Quote" : "Reset"}
-            </button>
-          </div>
-        </div>
-      </aside>
+      </Modal>
     </form>
   );
 }
