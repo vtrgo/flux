@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { useAppHotkeys } from "../hooks/useAppHotkeys";
+import { useAuth } from "../contexts/AuthContext";
+import { canAccessSales } from "../lib/permissions";
 import styles from "./CommandPalette.module.css";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const { user } = useAuth();
+  const showSales = canAccessSales(user);
 
   // Ensure the application captures keyboard focus on load
   useEffect(() => {
@@ -71,6 +75,46 @@ export function CommandPalette() {
               >
                 Go to Quality Control
               </Command.Item>
+              {showSales && (
+                <>
+                  <Command.Item
+                    onSelect={() => {
+                      router.push("/sales");
+                      setOpen(false);
+                    }}
+                    className={styles.item}
+                  >
+                    Go to Sales Overview
+                  </Command.Item>
+                  <Command.Item
+                    onSelect={() => {
+                      router.push("/sales/quotes");
+                      setOpen(false);
+                    }}
+                    className={styles.item}
+                  >
+                    Go to Sales Quotes
+                  </Command.Item>
+                  <Command.Item
+                    onSelect={() => {
+                      router.push("/sales/quotes/new");
+                      setOpen(false);
+                    }}
+                    className={styles.item}
+                  >
+                    New Performance Quote
+                  </Command.Item>
+                  <Command.Item
+                    onSelect={() => {
+                      router.push("/sales/pricing");
+                      setOpen(false);
+                    }}
+                    className={styles.item}
+                  >
+                    Go to Sales Pricing Matrix
+                  </Command.Item>
+                </>
+              )}
             </Command.Group>
             
             <Command.Group heading="Actions" className={styles.group}>

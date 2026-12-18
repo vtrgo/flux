@@ -6,3 +6,4 @@ export * from "./timesheet";
 export * from "./assembly";
 export * from "./reports";
 export * from "./training";
+export * from "./perfPricing";

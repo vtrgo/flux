@@ -3,9 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './Navigation.module.css';
+import { useAuth } from '../contexts/AuthContext';
+import { canAccessSales } from '../lib/permissions';
 
 export function Navigation() {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const showSales = canAccessSales(user);
 
   const getClassName = (path: string) => {
     if (path === "/quality") {
@@ -31,6 +35,14 @@ export function Navigation() {
       >
         Quality Hub
       </Link>
+      {showSales && (
+        <Link 
+          href="/sales" 
+          className={getClassName("/sales")}
+        >
+          Sales
+        </Link>
+      )}
     </div>
   );
 }

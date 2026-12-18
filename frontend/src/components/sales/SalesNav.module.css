@@ -1,0 +1,58 @@
+.navBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 2rem 0.75rem;
+  border-bottom: 1px solid var(--vtr-card-border, var(--border-color));
+}
+
+.tabGroup {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tab {
+  font-family: var(--font-mono);
+  font-size: 0.825rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 0.45rem 1rem;
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  background: transparent;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tab:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.activeTab {
+  color: var(--vtr-theme-primary);
+  border-color: var(--vtr-theme-primary);
+  background: rgba(245, 166, 35, 0.1);
+}
+
+.contextGroup {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+@media print {
+  .navBar {
+    display: none !important;
+  }
+}
